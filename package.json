@@ -25,6 +25,9 @@
     "dev:momento": "cd sites/momento && astro dev",
     "build:momento": "astro build --root sites/momento",
     "deploy:momento": "astro build --root sites/momento && wrangler deploy -c sites/momento/wrangler.jsonc",
+    "dev:daybie": "astro dev --root sites/daybie",
+    "build:daybie": "astro build --root sites/daybie",
+    "deploy:daybie": "astro build --root sites/daybie && wrangler deploy -c sites/daybie/wrangler.jsonc",
     "astro": "astro"
   },
   "dependencies": {

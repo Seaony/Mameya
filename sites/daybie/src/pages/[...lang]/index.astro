@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Home from '../../components/Home.astro';
+import Footer from '../../components/Footer.astro';
+import { t, type Lang } from '../../content';
+import { langPaths } from '../../paths';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+---
+
+<Base lang={lang} title={t[lang].title} description={t[lang].description}>
+  <Header lang={lang} />
+  <Home lang={lang} />
+  <Footer lang={lang} />
+</Base>

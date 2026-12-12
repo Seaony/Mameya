@@ -1,0 +1,68 @@
+---
+import Icon from '../../../../src/components/Icon.astro';
+import { href, t, type Lang } from '../content';
+
+interface Props {
+  lang: Lang;
+  notFound?: boolean;
+}
+
+const { lang, notFound = false } = Astro.props;
+const c = t[lang];
+const year = new Date().getFullYear();
+---
+
+{/* 和主站的页脚一样：版权加「回到顶部」，中间多了协议链接 */}
+<footer class:list={['footer', { 'footer-404': notFound }]}>
+  <span>© {year} Mameya · Seaony</span>
+  <nav class="links">
+    <a href={href(lang, 'privacy')}>{c.privacy}</a>
+    <a href={href(lang, 'terms')}>{c.terms}</a>
+    {
+      !notFound && (
+        <a class="top" href="#top">
+          {c.backToTop}
+          <Icon name="arrowUp" size={14} />
+        </a>
+      )
+    }
+  </nav>
+</footer>
+
+<style>
+  .footer {
+    margin-top: 80px;
+    padding: 24px 0 40px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+    color: var(--faint);
+  }
+
+  .footer-404 {
+    margin-top: 0;
+  }
+
+  .links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .links a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    transition: color 0.2s;
+  }
+
+  .links a:hover {
+    color: var(--text);
+  }
+</style>

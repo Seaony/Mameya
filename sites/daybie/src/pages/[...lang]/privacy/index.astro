@@ -1,0 +1,17 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Header from '../../../components/Header.astro';
+import Policy from '../../../components/Policy.astro';
+import Footer from '../../../components/Footer.astro';
+import { t, type Lang } from '../../../content';
+import { langPaths } from '../../../paths';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+---
+
+<Base lang={lang} page="privacy" title={`${t[lang].privacy} — ${t[lang].name}`} description={t[lang].description}>
+  <Header lang={lang} page="privacy" />
+  <Policy lang={lang} page="privacy" />
+  <Footer lang={lang} />
+</Base>
