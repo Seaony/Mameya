@@ -3,7 +3,7 @@
 import type { ImageMetadata } from 'astro';
 import codeedge from '../assets/apps/codeedge.png';
 import momento from '../assets/apps/momento.png';
-import monitto from '../assets/apps/monitto.png';
+import fanito from '../assets/apps/fanito.png';
 import diskit from '../assets/apps/diskit.png';
 import tartkit from '../assets/apps/tartkit.png';
 import grlive from '../assets/apps/grlive.png';
@@ -11,7 +11,7 @@ import qrWechat from '../assets/qr/wechat.png';
 import qrXiaohongshu from '../assets/qr/xiaohongshu.png';
 import qrDouyin from '../assets/qr/douyin.png';
 
-export type AppId = 'codeedge' | 'momento' | 'monitto' | 'diskit' | 'tartkit' | 'grlive';
+export type AppId = 'codeedge' | 'momento' | 'fanito' | 'diskit' | 'tartkit' | 'grlive';
 
 export interface App {
   id: AppId;
@@ -25,7 +25,7 @@ export interface App {
 export const apps: App[] = [
   { id: 'codeedge', name: 'CodeEdge', url: 'https://codeedge.mameya.app/', icon: codeedge },
   { id: 'momento', name: 'Momento', url: 'https://momento.mameya.app/', icon: momento },
-  { id: 'monitto', name: 'Monitto', url: 'https://monitto.mameya.app/', icon: monitto },
+  { id: 'fanito', name: 'Fanito', url: 'https://fanito.mameya.app/', icon: fanito },
   { id: 'diskit', name: 'Diskit', url: 'https://diskit.mameya.app/', icon: diskit },
   { id: 'tartkit', name: 'Tartkit', url: 'https://tartkit.mameya.app/', icon: tartkit },
   // 首屏的「正在开发」取第一个开发中的产品

@@ -46,7 +46,7 @@ export const ui: Record<Lang, Dict> = {
   en: {
     title: 'Seaony',
     description:
-      'Seaony is a full-stack developer in Singapore who builds Mac apps, websites and the services behind them, and cares about getting the details right. Projects include CodeEdge, Momento, Monitto, Diskit and Tartkit.',
+      'Seaony is a full-stack developer in Singapore who builds Mac apps, websites and the services behind them, and cares about getting the details right. Projects include CodeEdge, Momento, Fanito, Diskit and Tartkit.',
     tagline: 'Next year brings its own snow.',
     intro: [
       'A full-stack developer who makes products.',
@@ -89,7 +89,7 @@ export const ui: Record<Lang, Dict> = {
     apps: {
       codeedge: 'Every AI quota, at the edge of your screen.',
       momento: 'Your image library, on your own disk.',
-      monitto: 'Your Mac, at a glance.',
+      fanito: 'Monitor temperatures and control your Mac’s fans from the menu bar.',
       diskit: 'Every location. One menu bar.',
       tartkit: 'Every VM. One menu bar.',
       grlive: 'Transfer photos, shoot remotely and manage recipes for Ricoh GR on iOS and Android.',
@@ -97,7 +97,7 @@ export const ui: Record<Lang, Dict> = {
   },
   zh: {
     title: 'Seaony',
-    description: 'Seaony，全栈开发者，人在新加坡。Mac 应用、网站和服务端都写，在意把每个细节做好。作品有 CodeEdge、Momento、Monitto、Diskit 和 Tartkit。',
+    description: 'Seaony，全栈开发者，人在新加坡。Mac 应用、网站和服务端都写，在意把每个细节做好。作品有 CodeEdge、Momento、Fanito、Diskit 和 Tartkit。',
     tagline: '明年有明年的雪',
     intro: [
       '一个做产品的全栈开发者。',
@@ -139,7 +139,7 @@ export const ui: Record<Lang, Dict> = {
     apps: {
       codeedge: '所有 AI 额度，停在屏幕边上',
       momento: '图片素材，收在自己的硬盘里',
-      monitto: '点一下菜单栏，看清这台 Mac 的状态',
+      fanito: '在菜单栏看 Mac 温度、调风扇转速',
       diskit: '手机、共享、网盘，都在菜单栏',
       tartkit: '所有虚拟机，都在菜单栏',
       grlive: '理光 GR 传图、遥控拍照和管理配方，支持 iOS 和安卓',
@@ -148,7 +148,7 @@ export const ui: Record<Lang, Dict> = {
   ja: {
     title: 'Seaony',
     description:
-      'シンガポール在住のフルスタックエンジニア、Seaony。Macアプリ、Webサイト、サーバーサイドまで手がけ、細部まで丁寧に作ることを大切にしています。CodeEdge、Momento、Monitto、Diskit、Tartkit。',
+      'シンガポール在住のフルスタックエンジニア、Seaony。Macアプリ、Webサイト、サーバーサイドまで手がけ、細部まで丁寧に作ることを大切にしています。CodeEdge、Momento、Fanito、Diskit、Tartkit。',
     tagline: '来年には来年の雪が降る',
     intro: [
       'プロダクトを作るフルスタックエンジニア。',
@@ -190,7 +190,7 @@ export const ui: Record<Lang, Dict> = {
     apps: {
       codeedge: 'AIの利用枠を、画面の端に',
       momento: '画像ライブラリを、自分のディスクに',
-      monitto: 'Macの状態を、ひと目で',
+      fanito: 'メニューバーでMacの温度を確認し、ファンの回転数を調整',
       diskit: 'スマホも共有フォルダもクラウドも、メニューバーから',
       tartkit: 'macOSもLinuxも、仮想マシンはメニューバーから',
       grlive: 'リコーGRの写真転送・リモート撮影・レシピ管理。iOSとAndroidで',

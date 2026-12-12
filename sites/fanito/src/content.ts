@@ -1,0 +1,96 @@
+export const langs = ['en', 'zh'] as const;
+export type Lang = (typeof langs)[number];
+
+export const locales = {
+  en: { path: '/', htmlLang: 'en', hreflang: 'en', ogLocale: 'en_US', label: 'English' },
+  zh: { path: '/zh/', htmlLang: 'zh-CN', hreflang: 'zh-CN', ogLocale: 'zh_CN', label: '中文' },
+};
+
+const github = 'https://github.com/Seaony/Fanito';
+export const links = {
+  github,
+  download: github + '/releases/latest',
+  changelog: github + '/releases',
+  home: 'https://mameya.app',
+};
+
+export const t = {
+  en: {
+    title: 'Fanito · Mac fan control and temperature monitoring',
+    description: 'Check temperatures, fan speeds and power draw from the Mac menu bar. Compare an hour of history and set custom fan curves on supported Macs.',
+    language: 'Language',
+    toDark: 'Switch to dark mode',
+    toLight: 'Switch to light mode',
+    headline: ['Your Mac’s fans,', 'on your terms.'],
+    intro: 'Open Fanito in the menu bar to see when your Mac heated up and how the fans responded. Let macOS take care of cooling or set your own fan curve.',
+    requirements: 'macOS 15 or later · Apple silicon and Intel',
+    download: 'Download for Mac',
+    changelog: 'Release notes',
+    ogAlt: 'Fanito for Mac with the Balanced preset and temperature history',
+    demo: 'Menu bar panel with sample readings',
+    play: 'Play demo',
+    pause: 'Pause demo',
+    curveTitle: 'One temperature, three speeds.',
+    curveIntro: 'Move the temperature slider to compare the three built-in presets. Each uses the higher of the CPU and GPU temperatures by default.',
+    curveNote: 'Speed is relative to each fan’s range. At 0% the fan runs at its minimum speed, which can be above zero.',
+    presets: ['Quiet', 'Balanced', 'Strong Cooling'],
+    slider: 'Sample temperature',
+    start: 'Getting started',
+    steps: [
+      ['Install Fanito', 'Open the DMG, drag Fanito to Applications and launch it. Click its icon in the menu bar.'],
+      ['Check the last hour', 'Choose 10 min, 30 min or 1 h. Hover over a temperature line or the fan speed bars to see the readings at that moment.'],
+      ['Choose a menu bar reading', 'Click the gear and open Display. Pick fan speed, temperature or power draw. Show the number alone or pair it with an icon or graph.'],
+      ['Enable fan control if you want it', 'On supported Macs, install the control service in Settings → Fans. If prompted, approve Fanito under Login Items in System Settings. Monitoring works without the service.'],
+    ],
+    faq: 'Common questions',
+    answers: [
+      ['Can I customize the fan speeds?', 'Edit the three built-in curves or add one custom preset. In Manual, adjust fans together or separately and optionally return control to macOS after 15, 30 or 60 minutes. Choose Auto to hand control back at any time.'],
+      ['Which readings will my Mac show?', 'The panel has movable blocks for CPU, memory, GPU, network, storage and power. You can hide individual blocks in Display. Temperature, power and fan readings depend on your hardware. Macs without fans have no fan controls.'],
+      ['Can Fanito warn me when my Mac gets hot?', 'In Alerts, set limits for CPU temperature, CPU usage, memory usage or startup disk usage. Fanito notifies you when a reading stays at or above its limit for 30 seconds.'],
+      ['Where does my data go?', 'Readings stay on your Mac. Fanito saves the last hour of temperature and fan history so the charts survive a restart. No account or analytics. Sparkle checks GitHub Releases for updates. You choose whether to export or share diagnostics.'],
+    ],
+    maker: 'Made by',
+    others: 'More from Seaony',
+    backToTop: 'Back to top',
+    notFound: { title: 'Page not found · Fanito', heading: 'Page not found', body: 'This link doesn’t lead to a Fanito page.', home: 'Back to Fanito' },
+  },
+  zh: {
+    title: 'Fanito · Mac 菜单栏风扇调速与温度监控',
+    description: '在 Mac 菜单栏查看温度、风扇转速和整机功耗，回看最近一小时的变化。机型支持调速时，还能自定义风扇曲线或手动调节转速。',
+    language: '语言',
+    toDark: '切换到深色模式',
+    toLight: '切换到浅色模式',
+    headline: ['Mac 的风扇，', '听你的。'],
+    intro: '风扇突然响了？点开菜单栏里的 Fanito，对照温度曲线和转速，看看刚才发生了什么。你可以交给 macOS 自动调节，也可以自己画一条调速曲线。',
+    requirements: 'macOS 15 及以上 · 支持 Apple 芯片和 Intel 芯片',
+    download: '下载 Mac 版',
+    changelog: '更新记录',
+    ogAlt: 'Fanito 的均衡预设和温度历史曲线',
+    demo: '菜单栏面板 · 示例数据',
+    play: '播放演示',
+    pause: '暂停演示',
+    curveTitle: '同样的温度，风扇转多快？',
+    curveIntro: '拖动温度滑块，看看三种内置预设会把风扇调到多快。默认情况下，Fanito 会选 CPU 和 GPU 中较高的温度来调速。',
+    curveNote: '百分比表示风扇在自身转速范围内的位置。0% 对应最低转速，风扇仍可能转动。',
+    presets: ['安静', '均衡', '强冷'],
+    slider: '模拟温度',
+    start: '第一次使用',
+    steps: [
+      ['安装 Fanito', '打开下载的 DMG，把 Fanito 拖进「应用程序」。启动后，点一下菜单栏里的 Fanito 图标。'],
+      ['回看温度和转速', '切换到最近 10 分钟、30 分钟或 1 小时。把鼠标停在温度曲线或风扇转速柱上，就能看到当时的读数。'],
+      ['把最常看的读数放进菜单栏', '点齿轮打开「显示」，从风扇转速、温度和整机功耗里选一项。可以只显示数字，也可以配上图标或小图表。'],
+      ['想自己调速时，再安装控制服务', '只看数据可以跳过这一步。机型支持调速时，在「设置 → 风扇」里安装控制服务。如果系统提示需要批准，去「系统设置」的「登录项」里允许 Fanito。'],
+    ],
+    faq: '常见问题',
+    answers: [
+      ['可以单独调节每个风扇吗？', '可以。在「手动」模式下，多个风扇可以一起调，也能分开调。你可以设定 15 分钟、30 分钟或 1 小时后交还 macOS，也可以随时点「自动」。想按温度调速，可以编辑三条内置曲线，或新建一个自定义预设。'],
+      ['我的 Mac 能看到哪些数据？', '面板里有 CPU、内存、GPU、网络、存储和电源六个区块，拖动就能排序，不常看的可以隐藏。温度、功耗和转速能否读取取决于机型。没有风扇的 Mac 无法调速。'],
+      ['温度太高能提醒我吗？', '在「提醒」里给 CPU 温度、CPU 占用率、内存使用率或启动卷使用率设置上限。读数连续 30 秒达到或超过上限时，Fanito 就会发通知。'],
+      ['监测数据会上传吗？', '监测数据留在你的 Mac 上。Fanito 会在本机保存最近一小时的温度和转速，重启后还能接着看。无需账号，也不收集使用统计。应用通过 Sparkle 访问 GitHub Releases 检查更新，诊断报告由你决定是否导出和分享。'],
+    ],
+    maker: '作者',
+    others: '其他产品',
+    backToTop: '回到顶部',
+    notFound: { title: '页面不存在 · Fanito', heading: '找不到这一页', body: '这个地址下没有 Fanito 的页面。', home: '回到 Fanito 首页' },
+  },
+} as const;

@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../node_modules/wrangler/config-schema.json",
+  "name": "monitto",
+  "main": "index.js",
+  "compatibility_date": "2026-11-11",
+  "routes": [{ "pattern": "monitto.mameya.app", "custom_domain": true }]
+}

@@ -1,0 +1,23 @@
+---
+import { Image } from 'astro:assets';
+import light from '../../../../src/assets/apps/fanito.png';
+import dark from '../assets/icon-dark.png';
+
+interface Props { size: number }
+const { size } = Astro.props;
+---
+
+<span class="tile">
+  <Image class="light" src={light} alt="" width={size} height={size} quality={94} loading="eager" />
+  <Image class="dark" src={dark} alt="" width={size} height={size} quality={94} loading="eager" />
+</span>
+
+<style>
+  .tile, img { display: block; width: 100%; height: 100%; border-radius: inherit; }
+  .dark, :global([data-theme="dark"]) .light { display: none; }
+  :global([data-theme="dark"]) .dark { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme])) .light { display: none; }
+    :global(:root:not([data-theme])) .dark { display: block; }
+  }
+</style>
