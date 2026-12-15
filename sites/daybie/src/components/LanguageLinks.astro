@@ -1,0 +1,45 @@
+---
+import { href, langs, locales, type Lang, type Page } from '../content';
+
+interface Props {
+  lang: Lang;
+  page?: Page;
+}
+
+const { lang, page = 'home' } = Astro.props;
+---
+
+{
+  langs.filter((l) => l !== lang).map((l) => (
+    <a class="lang" href={href(l, page)} lang={locales[l].htmlLang} hreflang={locales[l].hreflang} data-lang={l}>
+      {locales[l].label}
+    </a>
+  ))
+}
+
+<script>
+  // 手动切过语言就记住，根路径不再按浏览器语言跳
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
+    a.addEventListener('click', () => {
+      try {
+        localStorage.setItem('lang', a.dataset.lang!);
+      } catch {}
+    }),
+  );
+</script>
+
+<style>
+  .lang {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    font-size: 14px;
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+
+  .lang:hover {
+    color: var(--text);
+  }
+</style>

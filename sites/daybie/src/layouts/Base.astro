@@ -13,20 +13,21 @@ interface Props {
 }
 
 const { lang, page = 'home', title, description, indexable = true } = Astro.props;
-const LIGHT = '#fafbfa';
-const DARK = '#131413';
+const home = page === 'home' && indexable;
+const LIGHT = home ? '#fffaf0' : '#fafbfa';
+const DARK = home ? LIGHT : '#131413';
 const site = Astro.site!;
 const canonical = new URL(href(lang, page), site).href;
 ---
 
 <!doctype html>
-<html lang={locales[lang].htmlLang}>
+<html lang={locales[lang].htmlLang} class:list={{ home }}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content={home ? 'light' : 'light dark'} />
     <meta name="theme-color" content={LIGHT} media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content={DARK} media="(prefers-color-scheme: dark)" />
 
@@ -39,7 +40,11 @@ const canonical = new URL(href(lang, page), site).href;
           store.theme = localStorage.getItem('theme');
           store.lang = localStorage.getItem('lang');
         } catch (e) {}
-        if (store.theme === 'light' || store.theme === 'dark') {
+        if (d.classList.contains('home')) {
+          history.scrollRestoration = 'manual';
+          d.classList.add('loading');
+          window.addEventListener('load', () => d.classList.remove('loading'), { once: true });
+        } else if (store.theme === 'light' || store.theme === 'dark') {
           d.dataset.theme = store.theme;
           var color = store.theme === 'dark' ? DARK : LIGHT;
           document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
@@ -85,7 +90,7 @@ const canonical = new URL(href(lang, page), site).href;
     }
   </head>
   <body>
-    <div class="page">
+    <div class:list={{ page: !home }}>
       <slot />
     </div>
   </body>

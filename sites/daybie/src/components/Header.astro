@@ -3,7 +3,8 @@ import { Image } from 'astro:assets';
 import Icon from '../../../../src/components/Icon.astro';
 import ThemeToggle from '../../../../src/components/ThemeToggle.astro';
 import icon from '../assets/icon.png';
-import { href, langs, locales, t, type Lang, type Page } from '../content';
+import LanguageLinks from './LanguageLinks.astro';
+import { href, t, type Lang, type Page } from '../content';
 
 interface Props {
   lang: Lang;
@@ -21,30 +22,10 @@ const c = t[lang];
   </a>
   <nav class="controls" aria-label={c.language}>
     <Icon class="globe" name="globe" size={16} />
-    {/* 直接列出另外两种语言，链到同一页 */}
-    {
-      langs
-        .filter((l) => l !== lang)
-        .map((l) => (
-          <a class="lang" href={href(l, page)} lang={locales[l].htmlLang} hreflang={locales[l].hreflang} data-lang={l}>
-            {locales[l].label}
-          </a>
-        ))
-    }
+    <LanguageLinks lang={lang} page={page} />
     <ThemeToggle toDark={c.toDark} toLight={c.toLight} />
   </nav>
 </header>
-
-<script>
-  // 手动切过语言就记住，根路径不再按浏览器语言跳
-  document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
-    a.addEventListener('click', () => {
-      try {
-        localStorage.setItem('lang', a.dataset.lang!);
-      } catch {}
-    }),
-  );
-</script>
 
 <style>
   .header {
@@ -76,20 +57,6 @@ const c = t[lang];
     align-items: center;
     gap: 6px;
     color: var(--muted);
-  }
-
-  .lang {
-    height: 44px;
-    display: flex;
-    align-items: center;
-    padding: 0 6px;
-    font-size: 14px;
-    white-space: nowrap;
-    transition: color 0.2s;
-  }
-
-  .lang:hover {
-    color: var(--text);
   }
 
   .controls :global(.theme) {
