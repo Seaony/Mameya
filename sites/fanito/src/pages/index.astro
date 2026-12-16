@@ -4,9 +4,10 @@ import Header from '../components/Header.astro';
 import Landing from '../components/Landing.astro';
 import Footer from '../components/Footer.astro';
 import { t } from '../content';
+import { media } from '../media';
 ---
 
-<Base lang="en" title={t.en.title} description={t.en.description}>
+<Base lang="en" title={t.en.title} description={t.en.description} poster={media('panel-en.webp')}>
   <Header lang="en" />
   <Landing lang="en" />
   <Footer lang="en" />

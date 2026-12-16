@@ -3,13 +3,16 @@ import { Image } from 'astro:assets';
 import light from '../../../../src/assets/apps/fanito.png';
 import dark from '../assets/icon-dark.png';
 
-interface Props { size: number }
-const { size } = Astro.props;
+interface Props {
+  size: number;
+  loading?: 'eager' | 'lazy';
+}
+const { size, loading = 'eager' } = Astro.props;
 ---
 
 <span class="tile">
-  <Image class="light" src={light} alt="" width={size} height={size} quality={94} loading="eager" />
-  <Image class="dark" src={dark} alt="" width={size} height={size} quality={94} loading="eager" />
+  <Image class="light" src={light} alt="" width={size} height={size} quality={94} loading={loading} />
+  <Image class="dark" src={dark} alt="" width={size} height={size} quality={94} loading={loading} />
 </span>
 
 <style>

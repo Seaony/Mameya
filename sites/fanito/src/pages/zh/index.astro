@@ -4,9 +4,10 @@ import Header from '../../components/Header.astro';
 import Landing from '../../components/Landing.astro';
 import Footer from '../../components/Footer.astro';
 import { t } from '../../content';
+import { media } from '../../media';
 ---
 
-<Base lang="zh" title={t.zh.title} description={t.zh.description}>
+<Base lang="zh" title={t.zh.title} description={t.zh.description} poster={media('panel-zh.webp')}>
   <Header lang="zh" />
   <Landing lang="zh" />
   <Footer lang="zh" />

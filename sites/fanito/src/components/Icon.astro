@@ -1,0 +1,16 @@
+---
+// 内联 SVG 图标，颜色跟随文字（currentColor）；图标表见 src/icons.ts
+import { icons, type IconName } from '../icons';
+
+interface Props {
+  name: IconName;
+  size: number;
+  class?: string;
+  slot?: string;
+}
+
+const { name, size, class: className } = Astro.props;
+const icon = icons[name];
+---
+
+<svg class={className} width={size} height={size} viewBox={icon.viewBox} aria-hidden="true" set:html={icon.body} />

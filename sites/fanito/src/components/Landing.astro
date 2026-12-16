@@ -1,528 +1,772 @@
 ---
-import { Image } from 'astro:assets';
-import Icon from '../../../../src/components/Icon.astro';
-import logo from '../../../../src/assets/brand/logo.png';
-import avatar from '../../../../src/assets/avatar.jpg';
+import Icon from './Icon.astro';
 import AppIcon from './AppIcon.astro';
-import { apps, contact, telegram } from '../../../../src/data/apps';
-import { ui } from '../../../../src/i18n/ui';
-import Curves from './Curves.astro';
 import { links, t, type Lang } from '../content';
+import { AV1, media } from '../media';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = t[lang];
-const me = ui[lang];
-const others = apps.filter((a) => a.id !== 'fanito');
-const contacts = [
-  { icon: 'mail', label: `${me.email}: ${contact.email}`, tip: contact.email, href: `mailto:${contact.email}` },
-  { icon: 'github', label: `GitHub: @${contact.github.handle}`, tip: `github.com/${contact.github.handle}`, href: contact.github.url },
-  { icon: 'x', label: `X: @${contact.x.handle}`, tip: `x.com/${contact.x.handle}`, href: contact.x.url },
-  { icon: 'telegram', label: `Telegram: ${telegram.handle}`, tip: telegram.handle, href: telegram.url },
-] as const;
+// 三个功能段依次配面板实录的切片：风扇转速（下接模式切换条的静图）、温度历史、系统六区块
+const clips = [
+  { name: 'fans', width: 776, height: 208 },
+  { name: 'history', width: 776, height: 416 },
+  { name: 'system', width: 776, height: 456 },
+];
+const factIcons = ['laptop', 'lock', 'eye', 'refresh'] as const;
+const cardIcons = ['windowFrame', 'graph', 'bell'] as const;
+// 菜单栏里 Fanito 的风扇图标：四片叶，和 App 图标同一个形状
+const petal = 'M50 47C44 36 30 32 27 22C24 12 35 6 45 8C56 10 61 22 57 36C56 41 53 45 50 47Z';
 ---
 
 <main>
   <section class="hero" aria-labelledby="name">
-    <div class="pitch">
-      <div class="app-icon"><AppIcon size={320} /></div>
-      <h1 id="name"><span class="visually-hidden">Fanito · </span>{c.headline[0]} <span class="ink">{c.headline[1]}</span></h1>
-      <p class="intro">{c.intro}</p>
-      <div class="actions">
-        <a class="btn" href={links.download}><Icon name="apple" size={20} />{c.download}</a>
-        <a class="github" href={links.github}><Icon name="github" size={18} />GitHub<Icon name="arrowUpRight" size={14} /></a>
-      </div>
-      <p class="req">{c.requirements}</p>
-    </div>
-    <figure class="demo">
-      <video
-        width="800" height="1458" loop muted playsinline preload="none"
-        poster={`/panel-${lang}.webp`} src={`/panel-${lang}.mp4`} aria-label={c.demo}
-      ></video>
-      <figcaption>
-        {c.demo}
-        <button type="button" data-play={c.play} data-pause={c.pause} aria-label={c.play} hidden>
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-            <path class="play" d="M4 2 14 8 4 14Z" />
-            <path class="pause" d="M3 2h4v12H3zM9 2h4v12H9z" />
+    {/* 首屏是一块 Mac 桌面：左边标题和按钮，右边是从菜单栏图标下弹出的面板实录 */}
+    <div class="desk">
+      <div class="menubar" aria-hidden="true">
+        <Icon name="apple" size={15} />
+        {c.menus.map((m, i) => <span class:list={[{ app: i === 0, opt: i > 0 }]}>{m}</span>)}
+        <span class="spacer"></span>
+        <span class="item">
+          <svg width="15" height="15" viewBox="0 0 100 100" fill="currentColor">
+            {[-20, 70, 160, 250].map((a) => <path d={petal} transform={`rotate(${a} 50 50)`} />)}
           </svg>
-        </button>
-      </figcaption>
-    </figure>
-  </section>
-
-  <section class="curve-section" aria-labelledby="curves">
-    <h2 id="curves">{c.curveTitle}</h2>
-    <p class="intro">{c.curveIntro}</p>
-    <p class="note">{c.curveNote}</p>
-    <Curves lang={lang} />
-  </section>
-
-  <section class="block" aria-labelledby="start">
-    <h2 id="start">{c.start}</h2>
-    <ol>
-      {c.steps.map(([title, body], i) => (
-        <li>
-          <span class="number" aria-hidden="true">0{i + 1}</span>
-          <div><h3>{title}</h3><p>{body}</p></div>
-        </li>
-      ))}
-    </ol>
-    <div class="resources">
-      <a class="text-link" href={links.download}><Icon name="download" size={17} />{c.download}</a>
-      <a class="text-link" href={links.changelog}><Icon name="history" size={17} />{c.changelog}</a>
-    </div>
-  </section>
-
-  <section class="block" aria-labelledby="faq">
-    <h2 id="faq">{c.faq}</h2>
-    {c.answers.map(([question, answer]) => (
-      <details>
-        <summary>{question}</summary>
-        <p>{answer}</p>
-      </details>
-    ))}
-  </section>
-
-  {/* 结尾是作者卡片：头像、名字、一句话介绍、联系方式，再链回主站 */}
-  <section class="block" aria-labelledby="maker">
-    <h2 id="maker">{c.maker}</h2>
-    <div class="card">
-      <div class="card-head">
-        <Image class="avatar" src={avatar} alt={me.avatarAlt} width={160} height={160} quality={90} />
-        <div class="who">
-          <p class="who-name">Seaony</p>
-          <p class="who-tagline">{me.tagline}</p>
-        </div>
-        <p class="where">
-          <Icon name="mapPin" size={14} />
-          {me.aboutRows.location[1]}
-        </p>
+          46°
+        </span>
+        <span class="opt"><Icon name="wifi" size={16} /></span>
+        <span class="clock">{c.clock}</span>
       </div>
-      <p class="bio">
+      <div class="copy">
+        <p class="pill"><i></i>{c.eyebrow}</p>
+        <h1 id="name"><span class="visually-hidden">Fanito · </span>{c.headline[0]}<br /><em>{c.headline[1]}</em></h1>
+        <p class="lead">{c.intro}</p>
+        <div class="actions">
+          <a class="btn" href={links.download}><Icon name="apple" size={17} />{c.download}</a>
+          <a class="btn light" href={links.github}><Icon name="github" size={17} />{c.github}</a>
+        </div>
+        <p class="req">{c.requirements}</p>
+      </div>
+      <div class="clip">
+        <video class="hero-video" poster={media(`panel-${lang}.webp`)} width="800" height="1456" muted loop playsinline preload="none" aria-label={c.demo}>
+          <source src={media(`panel-${lang}-av1.mp4`)} type={AV1} />
+          <source src={media(`panel-${lang}.mp4`)} type="video/mp4" />
+        </video>
+      </div>
+      <button class="play" type="button" data-play={c.play} data-pause={c.pause} aria-label={c.play} hidden>
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
+          <path class="i-play" d="M4 2 14 8 4 14Z" />
+          <path class="i-pause" d="M3 2h4v12H3zM9 2h4v12H9z" />
+        </svg>
+      </button>
+    </div>
+    <script is:inline>
+      // 面板像真的弹出面板一样，中心对准菜单栏里的 Fanito 图标；1040 以下排在文字下面（再窄面板会压住文字）。
+      // 放在这里同步算一次，赶在首次绘制前定好位置，不然面板会横着跳一下（计入布局偏移）
+      (function () {
+        var desk = document.currentScript.previousElementSibling;
+        var item = desk.querySelector('.item');
+        var clip = desk.querySelector('.clip');
+        var narrow = matchMedia('(max-width: 1040px)');
+        function align() {
+          if (narrow.matches) {
+            clip.style.left = '';
+            return;
+          }
+          var d = desk.getBoundingClientRect();
+          var r = item.getBoundingClientRect();
+          var left = r.left + r.width / 2 - d.left - clip.offsetWidth / 2;
+          clip.style.left = Math.min(left, d.width - clip.offsetWidth - 16) + 'px';
+        }
+        align();
+        new ResizeObserver(align).observe(desk);
+        document.fonts.ready.then(align);
+      })();
+    </script>
+
+    <ul class="facts">
+      {
+        c.facts.map(([title, sub], i) => (
+          <li>
+            <Icon name={factIcons[i]} size={18} />
+            <div><p class="fact-title">{title}</p><p class="fact-sub">{sub}</p></div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="sec" id="features" aria-labelledby="features-title">
+    <div class="head center">
+      <p class="kicker">{c.featuresKicker}</p>
+      <h2 id="features-title">{c.featuresTitle}</h2>
+      <p class="head-intro">{c.featuresIntro}</p>
+    </div>
+
+    {
+      c.features.map((f, i) => (
+        <div class:list={['feature', { flip: i % 2 === 1 }]}>
+          <div class="feature-copy">
+            <p class="num">{f.label}</p>
+            <h3>{f.title}</h3>
+            <p class="body">{f.body}</p>
+            <ul class="ticks">
+              {f.points.map((p) => (
+                <li><Icon name="check" size={16} />{p}</li>
+              ))}
+            </ul>
+          </div>
+          <figure class="show">
+            <div class="frag">
+              <video
+                class="clip-video" data-poster={media(`ui-${clips[i].name}-${lang}.webp`)}
+                width={clips[i].width} height={clips[i].height} muted loop playsinline preload="none" aria-label={f.caption}
+              >
+                <source src={media(`ui-${clips[i].name}-${lang}-av1.mp4`)} type={AV1} />
+                <source src={media(`ui-${clips[i].name}-${lang}.mp4`)} type="video/mp4" />
+              </video>
+              {i === 0 && <img src={media(`ui-presets-${lang}.webp`)} width="776" height="136" alt="" loading="lazy" />}
+            </div>
+            <figcaption>{f.caption}</figcaption>
+          </figure>
+        </div>
+      ))
+    }
+
+    <ul class="cards">
+      {
+        c.cards.map(([title, body], i) => (
+          <li class="card">
+            <span class="card-icon"><Icon name={cardIcons[i]} size={20} /></span>
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="sec split" id="start" aria-labelledby="start-title">
+    <div class="head">
+      <p class="kicker">{c.startKicker}</p>
+      <h2 id="start-title">{c.start}</h2>
+      <p class="head-intro">{c.startIntro}</p>
+    </div>
+    <div>
+      <ol class="steps">
         {
-          me.intro.map((line) => (
-            <span class="phrase">{line}</span>
+          c.steps.map(([title, body], i) => (
+            <li>
+              <span class="step-n" aria-hidden="true">{i + 1}</span>
+              <div><h3>{title}</h3><p>{body}</p></div>
+            </li>
           ))
         }
-      </p>
-      <div class="card-apps">
-        <p class="card-label">{c.others}</p>
-        <ul class="apps">
-          {
-            others.map((app) => {
-              // 没有公开页面的产品只显示，不做成链接
-              const Row = app.url ? 'a' : 'div';
-              return (
-                <li>
-                  <Row class="app" href={app.url}>
-                    <Image class="app-icon-sm" src={app.icon} alt="" width={160} height={160} quality={90} />
-                    <span class="app-text">
-                      <span class="app-name">
-                        {app.name}
-                        {app.inDevelopment && <span class="dev">{me.inDevelopment}</span>}
-                      </span>
-                      <span class="app-desc">{me.apps[app.id]}</span>
-                    </span>
-                  </Row>
-                </li>
-              );
-            })
-          }
-        </ul>
-      </div>
-      <div class="card-foot">
-        <ul class="links" aria-label={me.contactLabel}>
-          {
-            contacts.map((x) => (
-              <li class="ic">
-                <a class="icb" href={x.href} aria-label={x.label}>
-                  <Icon name={x.icon} size={18} />
-                </a>
-                <span class="tip tip-text" aria-hidden="true">{x.tip}</span>
-              </li>
-            ))
-          }
-        </ul>
-        <a class="home" href={links.home}>
-          <Image class="home-logo" src={logo} alt="" width={96} height={96} quality={90} />
-          mameya.app
-          <Icon class="home-arrow" name="arrowUpRight" size={14} />
-        </a>
-      </div>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec split" id="faq" aria-labelledby="faq-title">
+    <div class="head">
+      <p class="kicker">{c.faqKicker}</p>
+      <h2 id="faq-title">{c.faq}</h2>
+      <p class="head-intro"><a class="text-link" href={links.issues}>{c.faqIntro}</a></p>
+    </div>
+    <div class="faq">
+      {
+        c.answers.map(([q, a], i) => (
+          <details open={i === 0} class:list={{ 'is-open': i === 0 }}>
+            <summary>{q}<i aria-hidden="true"></i></summary>
+            <div class="answer"><p>{a}</p></div>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="cta" aria-labelledby="cta-title">
+    <span class="cta-icon"><AppIcon size={160} loading="lazy" /></span>
+    <h2 id="cta-title">{c.ctaTitle}</h2>
+    <p>{c.requirements}</p>
+    <div class="actions">
+      <a class="btn" href={links.download}><Icon name="apple" size={17} />{c.download}</a>
+      <a class="btn light" href={links.changelog}>{c.changelog}</a>
     </div>
   </section>
 </main>
 
 <script>
-  const video = document.querySelector<HTMLVideoElement>('.demo video')!;
-  const button = document.querySelector<HTMLButtonElement>('.demo button')!;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const hero = document.querySelector<HTMLVideoElement>('.hero-video')!;
+  const button = document.querySelector<HTMLButtonElement>('.play')!;
 
-  function updateButton() {
-    button.classList.toggle('playing', !video.paused);
-    button.setAttribute('aria-label', video.paused ? button.dataset.play! : button.dataset.pause!);
-  }
-  function play() {
-    video.play().catch(updateButton);
-  }
+  // 视频只在看得到时播放，滚到附近才挂封面、开始加载；开了「减少动态效果」时停在首帧，首屏可以手动点播放
+  const seen = new IntersectionObserver(
+    (entries) =>
+      entries.forEach(({ target, isIntersecting }) => {
+        const video = target as HTMLVideoElement;
+        if (!isIntersecting) {
+          video.pause();
+          return;
+        }
+        if (video.dataset.poster) {
+          video.poster = video.dataset.poster;
+          delete video.dataset.poster;
+        }
+        if (!reduce.matches && !video.dataset.paused) video.play().catch(() => {});
+      }),
+    { rootMargin: '400px 0px' },
+  );
+  document.querySelectorAll('video').forEach((v) => seen.observe(v));
+
+  const sync = () => {
+    button.classList.toggle('playing', !hero.paused);
+    button.setAttribute('aria-label', hero.paused ? button.dataset.play! : button.dataset.pause!);
+  };
   button.hidden = false;
-  video.addEventListener('play', updateButton);
-  video.addEventListener('pause', updateButton);
-  button.addEventListener('click', () => video.paused ? play() : video.pause());
-  motion.addEventListener('change', () => { if (motion.matches) video.pause(); });
-  if (!motion.matches) play();
+  button.addEventListener('click', () => {
+    if (hero.paused) {
+      delete hero.dataset.paused;
+      hero.play().catch(sync);
+    } else {
+      hero.dataset.paused = '1';
+      hero.pause();
+    }
+  });
+  hero.addEventListener('play', sync);
+  hero.addEventListener('pause', sync);
+  reduce.addEventListener('change', () => reduce.matches && document.querySelectorAll('video').forEach((v) => v.pause()));
+
+
+  // 问答展开收起：details 原生开合没有过渡，点问题时自己做高度动画；收起要等动画放完再关上
+  // is-open 控制加减号，立刻切换；浏览器自己展开（比如页内查找）时由 toggle 事件同步
+  document.querySelectorAll<HTMLDetailsElement>('.faq details').forEach((d) => {
+    const answer = d.querySelector<HTMLElement>('.answer')!;
+    let anim: Animation | null = null;
+    d.querySelector('summary')!.addEventListener('click', (e) => {
+      if (reduce.matches) return;
+      e.preventDefault();
+      // 关着的 details 在新版 Chrome 里仍有布局，offsetHeight 会读到完整高度，所以关着时从 0 起
+      const from = d.open ? answer.offsetHeight : 0;
+      anim?.cancel();
+      const opening = !d.classList.contains('is-open');
+      d.classList.toggle('is-open', opening);
+      if (opening) d.open = true;
+      anim = answer.animate(
+        { height: [`${from}px`, `${opening ? answer.scrollHeight : 0}px`], opacity: opening ? [0, 1] : [1, 0] },
+        { duration: 280, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+      );
+      anim.onfinish = () => {
+        anim = null;
+        if (!opening) d.open = false;
+      };
+    });
+    d.addEventListener('toggle', () => {
+      if (!anim) d.classList.toggle('is-open', d.open);
+    });
+  });
 </script>
 
 <style>
-  .hero { padding: 48px 0; }
-  .pitch { text-align: center; }
-  .app-icon, .ink { margin-inline: auto; }
-  .app-icon {
-    width: 80px;
-    height: 80px;
-    border-radius: 23%;
-    box-shadow: 0 12px 28px -10px rgb(66 67 172 / 35%), 0 0 0 1px var(--line);
+  /* ---------- 首屏 ---------- */
+  .hero { padding-top: 24px; }
+
+  .desk {
+    position: relative;
+    height: 864px;
+    border-radius: 32px;
+    overflow: hidden;
+    background:
+      radial-gradient(70% 80% at 12% 0%, var(--desk-a) 0%, transparent 60%),
+      radial-gradient(60% 70% at 100% 20%, var(--desk-b) 0%, transparent 62%),
+      radial-gradient(70% 60% at 60% 110%, var(--desk-c) 0%, transparent 60%),
+      var(--desk-base);
+    box-shadow: inset 0 0 0 1px var(--tile-edge);
   }
-  h1 {
-    margin: 24px 0 0;
-    font-size: clamp(36px, 9.4vw, 54px);
-    line-height: 1.05;
-    letter-spacing: -0.055em;
-    font-weight: 660;
-  }
-  :lang(zh) h1 { line-height: 1.18; letter-spacing: -0.04em; }
-  .ink {
-    display: block;
-    width: fit-content;
-    padding: 0 0.08em 0.08em 0;
-    background: linear-gradient(108deg, var(--blue), var(--violet) 53%, var(--coral));
-    background-clip: text;
-    color: transparent;
-  }
-  @media (forced-colors: active) { .ink { color: CanvasText; } }
-  .intro {
-    margin-top: 16px;
-    font-size: 16px;
-    line-height: 1.75;
-    color: var(--muted);
-  }
-  :lang(zh) .intro { line-height: 1.85; }
-  .actions, .github, .resources, .resources a, .links {
+
+  .menubar {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 32px;
+    padding: 0 18px;
     display: flex;
     align-items: center;
-  }
-  .actions { justify-content: center; flex-wrap: wrap; gap: 6px 18px; margin-top: 24px; }
-  .github { gap: 7px; font-size: 15px; font-weight: 550; min-height: 44px; }
-  .github:hover { color: var(--violet); }
-  .req, .note, .demo figcaption {
-    color: var(--faint);
+    gap: 18px;
+    background: var(--menubar);
+    backdrop-filter: blur(20px) saturate(1.4);
+    color: var(--desk-ink);
     font-size: 13px;
-    line-height: 1.6;
-    margin-top: 14px;
+    font-weight: 500;
   }
-  .demo {
-    width: min(100%, 360px);
-    isolation: isolate;
-    position: relative;
-    margin: 48px auto 0;
+
+  .menubar .app { font-weight: 650; }
+  .menubar .spacer { flex: 1; }
+  .menubar .opt { display: flex; }
+
+  .menubar .item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 16%));
+    font-variant-numeric: tabular-nums;
   }
-  .demo::before {
-    content: '';
+
+  .clock { font-variant-numeric: tabular-nums; }
+
+  .copy {
     position: absolute;
-    inset: -6% -34% 2%;
-    z-index: -1;
-    background:
-      radial-gradient(ellipse at 38% 34%, #36d6fd, transparent 59%),
-      radial-gradient(ellipse at 65% 59%, #7b51ff, transparent 62%),
-      radial-gradient(ellipse at 30% 78%, #ff7795, transparent 46%);
-    filter: blur(36px);
-    opacity: 0.34;
-    pointer-events: none;
+    left: 72px;
+    top: calc(50% + 16px);
+    transform: translateY(-50%);
+    width: 480px;
   }
-  video {
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 13px 0 10px;
+    border-radius: 999px;
+    background: var(--glass);
+    box-shadow: 0 0 0 1px var(--line);
+    font-size: 12.5px;
+    color: var(--desk-sub);
+  }
+
+  .pill i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #34c759;
+    box-shadow: 0 0 0 3px rgb(52 199 89 / 18%);
+  }
+
+  h1 {
+    margin-top: 24px;
+    font-size: 56px;
+    line-height: 1.1;
+    font-weight: 650;
+    letter-spacing: -0.045em;
+    text-wrap: initial;
+  }
+
+  :lang(zh) h1 { line-height: 1.16; letter-spacing: -0.03em; }
+
+  h1 em {
+    font-style: normal;
+    color: var(--brand);
+  }
+
+  .lead {
+    max-width: 27em;
+    margin-top: 22px;
+    font-size: 16.5px;
+    line-height: 1.75;
+    color: var(--desk-sub);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 34px;
+  }
+
+  .btn.light {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 4%);
+  }
+
+  .req {
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--desk-faint);
+  }
+
+  .clip {
+    position: absolute;
+    top: 40px;
+    right: 96px;
+    width: 400px;
+  }
+
+  .clip video {
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 5% / 2.75%;
-    background: #1d1d24;
-    box-shadow: 0 32px 70px -25px rgb(22 22 55 / 50%), 0 8px 24px -12px rgb(17 17 41 / 40%);
-  }
-  .demo figcaption {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 6px;
-    color: var(--muted);
-    font-size: 12px;
-    min-height: 40px;
-  }
-  .demo button {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: 0;
-    color: inherit;
-    background: transparent;
-    cursor: pointer;
-  }
-  .demo button:hover { background: var(--surface2); color: var(--text); }
-  .demo svg { display: block; margin: auto; }
-  .playing .play, button:not(.playing) .pause { display: none; }
-  .curve-section { padding: 56px 0; border-block: 1px solid var(--line); }
-  h2 {
-    font-weight: 630;
-    font-size: 24px;
-    line-height: 1.2;
-    letter-spacing: -0.035em;
-  }
-  .note { margin-bottom: 28px; font-size: 14px; }
-  .block { margin-top: 64px; }
-  .block h2 { margin-bottom: 16px; }
-  ol { padding: 0; margin: 0; list-style: none; }
-  ol li { display: flex; gap: 24px; padding: 18px 0; }
-  ol li + li, details + details { border-top: 1px solid var(--line); }
-  .number {
-    color: var(--violet);
-    font: 500 15px/1.6 var(--font-mono);
-  }
-  h3, summary { margin: 0; font-size: 17px; font-weight: 560; line-height: 1.45; }
-  ol p, details p { color: var(--muted); font-size: 15px; line-height: 1.75; }
-  ol p { margin-top: 6px; }
-  .resources { flex-wrap: wrap; gap: 4px 26px; margin: 8px 0 0 42px; }
-  .resources a { gap: 8px; min-height: 44px; font-size: 14px; font-weight: 500; }
-  summary { display: flex; justify-content: space-between; gap: 18px; padding: 18px 0; cursor: pointer; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: '+'; font-size: 21px; font-weight: 400; line-height: 1; color: var(--violet); }
-  details[open] summary::after { content: '−'; }
-  details p { padding: 0 20px 20px 0; }
-
-  /* 作者卡片：比正文多一层白底，像一张名片 */
-  .card {
-    padding: 22px 24px 14px;
-    border-radius: 20px;
-    background: var(--surface);
+    border-radius: 5.2% / 2.86%;
     box-shadow:
-      0 0 0 1px var(--line),
-      0 16px 36px -28px var(--shadow);
+      0 0 0 0.5px rgb(0 0 0 / 30%),
+      0 40px 80px -28px rgb(20 20 40 / 45%),
+      0 12px 28px -12px rgb(20 20 40 / 30%);
   }
 
-  .card-head {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .avatar {
-    width: 52px;
-    height: 52px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    box-shadow: 0 0 0 1px var(--line);
-  }
-
-  .who {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .who-name {
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
-  .who-tagline {
-    font-size: 13.5px;
-    color: var(--muted);
-  }
-
-  .where {
-    align-self: flex-start;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    height: 26px;
-    padding: 0 10px 0 8px;
-    border-radius: 999px;
-    background: var(--surface2);
-    font-size: 12.5px;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  .bio {
-    margin-top: 18px;
-    font-size: 14.5px;
-    line-height: 1.8;
-    text-wrap: pretty;
-  }
-
-  :lang(zh) .bio .phrase {
-    display: inline;
-  }
-
-  :lang(en) .bio .phrase + .phrase::before {
-    content: ' ';
-  }
-
-  .card-apps {
-    margin-top: 18px;
-    padding-top: 14px;
-    border-top: 1px dashed var(--line2);
-  }
-
-  .card-label {
-    font-size: 12.5px;
-    color: var(--faint);
-  }
-
-  /* 其他产品两列排，整块可点；悬停时铺一层浅底 */
-  .apps {
-    margin: 8px -8px 0;
-    display: grid;
-    /* minmax(0, …) 让长标语折行，不把网格撑宽 */
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2px;
-  }
-
-  .app {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 8px;
-    border-radius: 12px;
-    transition: background 0.15s;
-  }
-
-  a.app:hover {
-    background: var(--surface2);
-  }
-
-  .app-icon-sm {
+  .play {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
     width: 36px;
     height: 36px;
-    flex-shrink: 0;
-    border-radius: 9px;
+    border: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    color: var(--desk-ink);
+    cursor: pointer;
+    box-shadow: 0 0 0 0.5px var(--line);
+  }
+
+  .play .i-pause,
+  .play.playing .i-play { display: none; }
+  .play.playing .i-pause { display: inline; }
+
+  /* 四项要点 */
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 40px;
+  }
+
+  .facts li {
+    display: flex;
+    gap: 12px;
+    padding: 4px 28px;
+  }
+
+  .facts li:first-child { padding-left: 4px; }
+  .facts li + li { border-left: 1px solid var(--line); }
+  .facts :global(svg) { flex: none; margin-top: 2px; color: var(--brand); }
+  .fact-title { font-size: 14px; font-weight: 600; line-height: 1.5; }
+  .fact-sub { font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+  /* ---------- 功能 ---------- */
+  .sec { padding-top: 168px; }
+  .head { max-width: 640px; }
+  .head.center { margin: 0 auto; text-align: center; }
+  .kicker { font-size: 13.5px; font-weight: 600; color: var(--brand); }
+
+  h2 {
+    margin-top: 12px;
+    font-size: 38px;
+    line-height: 1.2;
+    font-weight: 650;
+    letter-spacing: -0.035em;
+  }
+
+  .head-intro {
+    margin-top: 16px;
+    font-size: 16.5px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    gap: 88px;
+    align-items: center;
+    margin-top: 96px;
+  }
+
+  .feature.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); }
+  .feature.flip .feature-copy { order: 2; }
+  .num { font: 500 12.5px/1 var(--font-mono); letter-spacing: 0.04em; color: var(--faint); }
+
+  h3 {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.3;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+  }
+
+  .feature h3 { margin-top: 14px; }
+
+  .body {
+    margin-top: 14px;
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+
+  .ticks {
+    margin-top: 26px;
+    border-top: 1px solid var(--line);
+  }
+
+  .ticks li {
+    display: flex;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+
+  .ticks :global(svg) { flex: none; margin-top: 3px; color: var(--brand); }
+
+  /* 功能展台：浅色底板里放一块放大的面板切片（实录） */
+  .show {
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: 64px 56px;
+    border-radius: 28px;
+    background: var(--tile);
+    box-shadow: inset 0 0 0 1px var(--tile-edge);
+  }
+
+  .frag {
+    width: 100%;
+    max-width: 500px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #1c1c1f;
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 40%),
+      0 30px 60px -30px rgb(0 0 0 / 45%),
+      0 10px 24px -14px rgb(0 0 0 / 25%);
+  }
+
+  .frag video,
+  .frag img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    margin-top: 18px;
+    font-size: 12.5px;
+    color: var(--faint);
+  }
+
+  /* 更多功能：三张小卡 */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 112px;
+  }
+
+  .card {
+    padding: 28px 28px 30px;
+    border-radius: 22px;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 3%);
+  }
+
+  .card-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+
+  .card h3 { margin-top: 20px; font-size: 16.5px; letter-spacing: -0.01em; }
+  .card p { margin-top: 8px; font-size: 14.5px; line-height: 1.7; color: var(--muted); }
+
+  /* ---------- 上手 / 问答：左边标题，右边内容 ---------- */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+    gap: 88px;
+  }
+
+  .split h2 { font-size: 34px; }
+
+  .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .steps li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 20px;
+    padding-bottom: 34px;
+  }
+
+  .steps li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 17.5px;
+    top: 42px;
+    bottom: 6px;
+    width: 1px;
+    background: var(--line);
+  }
+
+  .step-n {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+    font: 600 13px/1 var(--font-mono);
+    color: var(--muted);
+  }
+
+  .steps h3 { padding-top: 6px; font-size: 16px; font-weight: 600; letter-spacing: 0; }
+  .steps p { margin-top: 6px; font-size: 14.5px; line-height: 1.75; color: var(--muted); }
+
+  .faq {
+    border-radius: 22px;
+    background: var(--surface);
     box-shadow: 0 0 0 1px var(--line);
   }
 
-  .app-text {
-    min-width: 0;
+  .faq details + details { border-top: 1px solid var(--line); }
+
+  summary {
     display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-
-  .app-name {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-  }
-
-  .dev {
-    padding: 0 6px;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent-ink);
-    font-size: 11px;
-    font-weight: 500;
-    line-height: 18px;
-    white-space: nowrap;
-  }
-
-  .app-desc {
-    font-size: 12.5px;
-    line-height: 1.4;
-    color: var(--muted);
-    text-wrap: pretty;
-  }
-
-  .card-foot {
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px dashed var(--line2);
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 12px;
-  }
-
-  /* 图标按钮自带留白，往左挪一点，让第一个图标和上面的文字对齐 */
-  .card-foot .links {
-    margin-left: -12px;
-  }
-
-  .home {
-    display: flex;
     align-items: center;
-    gap: 7px;
-    height: 44px;
-    font-size: 13.5px;
+    gap: 20px;
+    padding: 22px 28px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 15.5px;
+    font-weight: 550;
+    line-height: 1.5;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+
+  summary i {
+    position: relative;
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  summary i::before,
+  summary i::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 6.25px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: var(--faint);
+    transition: transform 0.25s var(--ease);
+  }
+
+  summary i::after { transform: rotate(90deg); }
+  .is-open summary i::after { transform: rotate(0deg); }
+
+  /* 答案外面包一层，动画时裁掉溢出；负边距让答案贴近问题 */
+  .answer {
+    overflow: hidden;
+    margin-top: -6px;
+  }
+
+  .faq details p {
+    padding: 0 56px 24px 28px;
+    font-size: 14.5px;
+    line-height: 1.75;
     color: var(--muted);
-    transition: color 0.2s;
   }
 
-  .home-logo {
-    width: auto;
-    height: 18px;
-    transition: transform 0.3s var(--ease);
+  /* ---------- 收尾 ---------- */
+  .cta {
+    margin-top: 168px;
+    padding: 80px 24px;
+    border-radius: 32px;
+    text-align: center;
+    background: radial-gradient(60% 90% at 50% 0%, var(--brand-soft), transparent 70%), var(--tile);
   }
 
-  .home :global(.home-arrow) {
-    color: var(--faint);
-    transition:
-      transform 0.25s var(--ease),
-      color 0.2s;
+  .cta-icon {
+    display: block;
+    width: 76px;
+    height: 76px;
+    margin: 0 auto;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 18px 36px -16px rgb(40 50 120 / 45%), 0 0 0 0.5px rgb(0 0 0 / 10%);
   }
 
-  .home:hover {
-    color: var(--text);
-  }
+  .cta h2 { margin-top: 26px; }
+  .cta p { margin-top: 12px; font-size: 15px; color: var(--muted); }
+  .cta .actions { justify-content: center; }
 
-  .home:hover .home-logo {
-    transform: translateY(-1px) scale(1.08);
-  }
-
-  .home:hover :global(.home-arrow) {
-    transform: translate(2px, -2px);
-    color: var(--text);
-  }
-
-  /* 窄屏放不下右上角的所在地，就换到名字下面一行 */
-  @media (max-width: 420px) {
-    .card {
-      padding: 20px 20px 12px;
+  /* ---------- 窄屏 ---------- */
+  /* 桌面不够宽时文字和面板会叠在一起，改成上下排 */
+  @media (max-width: 1040px) {
+    .desk {
+      height: auto;
+      padding: 72px 24px 68px;
+      border-radius: 24px;
     }
 
-    .card-head {
-      flex-wrap: wrap;
-      row-gap: 10px;
+    .menubar .opt { display: none; }
+
+    .copy {
+      position: static;
+      transform: none;
+      width: auto;
     }
 
-    .where {
-      margin-left: 66px;
+    .clip {
+      position: static;
+      width: min(340px, 92%);
+      margin: 44px auto 0;
     }
 
-    .apps {
+    .play { right: 16px; bottom: 16px; }
+  }
+
+  @media (max-width: 900px) {
+    h1 { font-size: 40px; }
+
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 20px;
+    }
+
+    .facts li { padding: 4px 14px; }
+    .facts li:nth-child(3) { border-left: 0; padding-left: 4px; }
+
+    .sec { padding-top: 104px; }
+    h2 { font-size: 30px; }
+    .split h2 { font-size: 30px; }
+
+    .feature,
+    .feature.flip,
+    .split {
       grid-template-columns: minmax(0, 1fr);
+      gap: 36px;
     }
 
-    /* 最窄的屏幕上联系方式和主站链接放不进一行，主站链接换到下一行靠右 */
-    .card-foot {
-      flex-wrap: wrap;
-      row-gap: 0;
-    }
-
-    .home {
-      margin-left: auto;
-    }
+    .feature { margin-top: 72px; }
+    .feature.flip .feature-copy { order: 0; }
+    .show { padding: 32px 18px; border-radius: 22px; }
+    .cards { grid-template-columns: minmax(0, 1fr); margin-top: 72px; }
+    .cta { margin-top: 112px; padding: 56px 20px; border-radius: 24px; }
   }
 
+  @media (max-width: 420px) {
+    .desk { padding: 64px 18px 68px; }
+    h1 { font-size: 34px; }
+    .lead { font-size: 15.5px; }
+    .menubar { gap: 12px; padding: 0 12px; }
+    .facts li { padding: 4px 10px; }
+    .faq summary { padding: 20px; }
+    .faq details p { padding: 0 20px 20px; }
+  }
 </style>

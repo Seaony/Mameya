@@ -36,9 +36,24 @@
 }
 
 :root {
-  --blue: light-dark(#0765aa, #62cdff);
-  --violet: light-dark(#6443c6, #b0a0ff);
-  --coral: light-dark(#be3758, #ff8ba3);
+  /* 品牌蓝取自图标的湛蓝叶片，压低饱和度；展台是比底色深一档的暖灰 */
+  --brand: light-dark(#3b5fd9, #8ea8ff);
+  --brand-soft: light-dark(#eaeffc, #1f2640);
+  --tile: light-dark(#f1f1ef, #1a1b1d);
+  --tile-edge: light-dark(rgb(0 0 0 / 3%), rgb(255 255 255 / 5%));
+  /* 首屏桌面：柔和的壁纸渐变，暗色时换成深夜色 */
+  --desk-a: light-dark(#d6e6fb, #1b2c4d);
+  --desk-b: light-dark(#e4dcf8, #2c2250);
+  --desk-c: light-dark(#f6e3e6, #3a2232);
+  --desk-base: light-dark(#eef0f6, #12131a);
+  --desk-ink: light-dark(rgb(0 0 0 / 82%), rgb(255 255 255 / 88%));
+  --desk-sub: light-dark(rgb(0 0 0 / 60%), rgb(255 255 255 / 66%));
+  --desk-faint: light-dark(rgb(0 0 0 / 45%), rgb(255 255 255 / 48%));
+  --menubar: light-dark(rgb(255 255 255 / 45%), rgb(0 0 0 / 30%));
+  --glass: light-dark(rgb(255 255 255 / 70%), rgb(255 255 255 / 10%));
 }
+
+/* 首页比主站宽：内容 1120px */
+.page { max-width: 1168px; }
 
 body { overflow-x: clip; }

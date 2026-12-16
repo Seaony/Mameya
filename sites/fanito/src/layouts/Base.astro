@@ -9,26 +9,46 @@ interface Props {
   title: string;
   description?: string;
   indexable?: boolean;
+  // 首屏视频的封面：它是 LCP 元素，在 head 里高优先级预加载
+  poster?: string;
 }
 
-const { lang, title, description, indexable = true } = Astro.props;
+const { lang, title, description, indexable = true, poster } = Astro.props;
+const c = t[lang];
 const LIGHT = '#fafbfa';
 const DARK = '#131413';
 const site = Astro.site!;
 const canonical = new URL(locales[lang].path, site).href;
 const ogImage = new URL(`/og/${lang}.png`, site).href;
 
+// 软件信息和页面上的问答各一份；两种语言的页面指向同一个软件（@id 相同）
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'Fanito',
-  url: canonical,
-  description,
-  applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'macOS 15 or later',
-  downloadUrl: links.download,
-  image: new URL('/apple-touch-icon.png', site).href,
-  author: { '@type': 'Person', name: 'Seaony', url: links.home },
+  '@graph': [
+    {
+      '@type': 'SoftwareApplication',
+      '@id': new URL('/#app', site).href,
+      name: 'Fanito',
+      url: canonical,
+      description,
+      inLanguage: locales[lang].htmlLang,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'macOS 15 or later',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      downloadUrl: links.download,
+      releaseNotes: links.changelog,
+      sameAs: [links.github],
+      image: new URL('/apple-touch-icon.png', site).href,
+      ...(poster && { screenshot: new URL(poster, site).href }),
+      author: { '@type': 'Person', name: 'Seaony', url: links.home },
+    },
+    {
+      '@type': 'FAQPage',
+      inLanguage: locales[lang].htmlLang,
+      mainEntity: c.answers.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
+    },
+  ],
 };
 ---
 
@@ -73,6 +93,7 @@ const jsonLd = {
       })();
     </script>
 
+    {poster && <link rel="preload" href={poster} as="image" fetchpriority="high" />}
     <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96" />
@@ -94,13 +115,14 @@ const jsonLd = {
           <meta property="og:image" content={ogImage} />
           <meta property="og:image:width" content="1200" />
           <meta property="og:image:height" content="630" />
-          <meta property="og:image:alt" content={t[lang].ogAlt} />
+          <meta property="og:image:alt" content={c.ogAlt} />
           <meta property="og:locale" content={locales[lang].ogLocale} />
           <meta property="og:locale:alternate" content={locales[lang === 'en' ? 'zh' : 'en'].ogLocale} />
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:title" content={title} />
           <meta name="twitter:description" content={description} />
           <meta name="twitter:image" content={ogImage} />
+          <meta name="twitter:image:alt" content={c.ogAlt} />
           <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
         </>
       ) : (

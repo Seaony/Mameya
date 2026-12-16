@@ -1,8 +1,8 @@
 ---
 import AppIcon from './AppIcon.astro';
-import Icon from '../../../../src/components/Icon.astro';
+import Icon from './Icon.astro';
 import ThemeToggle from '../../../../src/components/ThemeToggle.astro';
-import { locales, t, type Lang } from '../content';
+import { links, locales, t, type Lang } from '../content';
 
 interface Props {
   lang: Lang;
@@ -10,27 +10,84 @@ interface Props {
 
 const { lang } = Astro.props;
 const c = t[lang];
-const other: Lang = lang === 'en' ? 'zh' : 'en';
+const home = locales[lang].path;
+const anchors = ['features', 'start', 'faq'];
+const langs: Lang[] = ['en', 'zh'];
 ---
 
 <header class="header" id="top">
-  <a class="brand" href={locales[lang].path}>
+  <a class="brand" href={home}>
     <span class="brand-icon"><AppIcon size={96} /></span>
     Fanito
   </a>
-  <nav class="controls" aria-label={c.language}>
-    {/* 只有两种语言，直接链到另一种 */}
-    <a class="lang" href={locales[other].path} lang={locales[other].htmlLang} hreflang={locales[other].hreflang} data-lang={other}>
-      <Icon name="globe" size={16} />
-      {locales[other].label}
-    </a>
-    <ThemeToggle toDark={c.toDark} toLight={c.toLight} />
+  <nav class="sections" aria-label="Fanito">
+    {c.nav.map((label, i) => <a href={`${home}#${anchors[i]}`}>{label}</a>)}
+    <a class="ext" href={links.changelog}>{c.changelog}<Icon name="external" size={12} /></a>
+    <a class="ext" href={links.github}>GitHub<Icon name="external" size={12} /></a>
   </nav>
+  <div class="controls">
+    {/* 语言菜单和主站同一套交互：点按钮开关，点外面、按 Esc 或 Tab 移出时收起 */}
+    <div class="lang-wrap" data-lang-menu>
+      <button class="lang" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu">
+        <Icon name="globe" size={16} />
+        <span class="visually-hidden">{c.language}: </span>
+        {locales[lang].label}
+        <Icon class="chevron" name="chevronDown" size={13} />
+      </button>
+      <ul class="menu" id="lang-menu" aria-label={c.language} hidden>
+        {
+          langs.map((l) => (
+            <li>
+              <a
+                class="opt"
+                href={locales[l].path}
+                lang={locales[l].htmlLang}
+                hreflang={locales[l].hreflang}
+                data-lang={l}
+                aria-current={l === lang ? 'page' : undefined}
+              >
+                {locales[l].label}
+                <Icon class="tick" name="tick" size={15} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <ThemeToggle toDark={c.toDark} toLight={c.toLight}>
+      <Icon slot="light" class="when-light" name="sun" size={18} />
+      <Icon slot="dark" class="when-dark" name="moon" size={18} />
+    </ThemeToggle>
+    <a class="get" href={links.download}><Icon name="apple" size={14} />{c.downloadShort}</a>
+  </div>
 </header>
 
 <script>
+  const wrap = document.querySelector<HTMLElement>('[data-lang-menu]')!;
+  const button = wrap.querySelector<HTMLButtonElement>('.lang')!;
+  const menu = wrap.querySelector<HTMLElement>('.menu')!;
+
+  const setOpen = (open: boolean) => {
+    menu.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+  };
+
+  button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('click', (e) => {
+    if (!wrap.contains(e.target as Node)) setOpen(false);
+  });
+  wrap.addEventListener('focusout', (e) => {
+    if (!wrap.contains(e.relatedTarget as Node)) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menu.hidden) {
+      setOpen(false);
+      button.focus();
+    }
+  });
+
   // 手动切过语言就记住，根路径不再按浏览器语言跳
-  document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
+  menu.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
     a.addEventListener('click', () => {
       try {
         localStorage.setItem('lang', a.dataset.lang!);
@@ -41,18 +98,18 @@ const other: Lang = lang === 'en' ? 'zh' : 'en';
 
 <style>
   .header {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
     gap: 16px;
-    flex-wrap: wrap;
-    padding: 40px 0 24px;
+    height: 72px;
   }
 
   .brand {
     display: flex;
     align-items: center;
     gap: 10px;
+    width: fit-content;
     font-size: 16px;
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -64,10 +121,48 @@ const other: Lang = lang === 'en' ? 'zh' : 'en';
     border-radius: 6px;
   }
 
+  .sections {
+    display: flex;
+    gap: 30px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .sections a {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .sections :global(svg) {
+    color: var(--faint);
+  }
+
+  .sections a,
+  .lang {
+    transition: color 0.2s;
+  }
+
+  .sections a:hover,
+  .lang:hover,
+  .lang[aria-expanded='true'] {
+    color: var(--text);
+  }
+
   .controls {
+    justify-self: end;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
+  }
+
+  /* 共用的亮暗按钮自带 -12px 右边距（主站里它在最右边），这里后面还有下载按钮，去掉免得贴太近 */
+  .controls :global(.theme) {
+    margin-right: 0;
+  }
+
+  .lang-wrap {
+    position: relative;
   }
 
   .lang {
@@ -76,12 +171,108 @@ const other: Lang = lang === 'en' ? 'zh' : 'en';
     align-items: center;
     gap: 7px;
     padding: 0 4px;
+    border: 0;
+    background: transparent;
     color: var(--muted);
     font-size: 14px;
-    transition: color 0.2s;
+    cursor: pointer;
   }
 
-  .lang:hover {
-    color: var(--text);
+  .lang :global(.chevron) {
+    margin-left: -2px;
+    transition: transform 0.2s var(--ease);
+  }
+
+  .lang[aria-expanded='true'] :global(.chevron) {
+    transform: rotate(180deg);
+  }
+
+  .menu {
+    position: absolute;
+    right: 0;
+    top: 52px;
+    z-index: 20;
+    width: 168px;
+    padding: 6px;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 44px -16px var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .menu[hidden] {
+    display: none;
+  }
+
+  .opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 40px;
+    padding: 0 10px 0 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    transition: background 0.15s;
+  }
+
+  .opt:hover,
+  .opt[aria-current='page'] {
+    background: var(--surface2);
+  }
+
+  .opt:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .opt :global(.tick) {
+    color: var(--brand);
+    opacity: 0;
+  }
+
+  .opt[aria-current='page'] :global(.tick) {
+    opacity: 1;
+  }
+
+  .get {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    margin-left: 4px;
+    padding: 0 15px 0 13px;
+    border-radius: 999px;
+    background: var(--btn);
+    color: var(--btn-ink);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: opacity 0.2s;
+  }
+
+  .get:hover {
+    opacity: 0.86;
+  }
+
+  /* 中等宽度放不下五个入口，先收起两个外链 */
+  @media (max-width: 1080px) {
+    .sections .ext {
+      display: none;
+    }
+  }
+
+  /* 窄屏收起中间的锚点，下载按钮也交给首屏 */
+  @media (max-width: 760px) {
+    .header {
+      grid-template-columns: 1fr auto;
+      height: 64px;
+    }
+
+    .sections,
+    .get {
+      display: none;
+    }
   }
 </style>

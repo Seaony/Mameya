@@ -1,6 +1,11 @@
 ---
-import Icon from '../../../../src/components/Icon.astro';
-import { t, type Lang } from '../content';
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import avatar from '../../../../src/assets/avatar.jpg';
+import logo from '../../../../src/assets/brand/logo.png';
+import { apps } from '../../../../src/data/apps';
+import { ui } from '../../../../src/i18n/ui';
+import { links, t, type Lang } from '../content';
 
 interface Props {
   lang: Lang;
@@ -9,37 +14,123 @@ interface Props {
 
 const { lang, notFound = false } = Astro.props;
 const year = new Date().getFullYear();
+const me = ui[lang];
+// 其他已经有官网的产品；还没有公开页面的不放
+const others = apps.filter((a) => a.url && a.id !== 'fanito');
 ---
 
-{/* 和主站的页脚一样：版权加「回到顶部」 */}
 <footer class:list={['footer', { 'footer-404': notFound }]}>
-  <span>© {year} Mameya · Seaony</span>
   {
     !notFound && (
-      <a class="top" href="#top">
-        {t[lang].backToTop}
-        <Icon name="arrowUp" size={14} />
-      </a>
+      <div class="maker">
+        <Image class="avatar" src={avatar} alt={me.avatarAlt} width={120} height={120} quality={90} />
+        <div class="who">
+          <p class="name">Seaony</p>
+          <p class="tagline">{me.tagline}</p>
+        </div>
+        <nav class="more" aria-label={t[lang].others}>
+          {others.map((app) => (
+            <a href={app.url}>
+              <Image src={app.icon} alt="" width={80} height={80} quality={90} />
+              {app.name}
+            </a>
+          ))}
+          <a href={links.home}>
+            <Image src={logo} alt="" width={80} height={80} quality={90} />
+            mameya.app
+          </a>
+        </nav>
+      </div>
     )
   }
+  <div class="legal">
+    <span>© {year} Mameya · Seaony</span>
+    {
+      !notFound && (
+        <a class="top" href="#top">
+          {t[lang].backToTop}
+          <Icon name="arrowUp" size={14} />
+        </a>
+      )
+    }
+  </div>
 </footer>
 
 <style>
   .footer {
-    margin-top: 80px;
-    padding: 24px 0 40px;
+    margin-top: 96px;
     border-top: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
     font-size: 13.5px;
     color: var(--faint);
   }
 
   .footer-404 {
     margin-top: 0;
+  }
+
+  .maker {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 32px 0 8px;
+  }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  .name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .tagline {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+
+  .more {
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px 20px;
+    color: var(--muted);
+  }
+
+  .more a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    transition: color 0.2s;
+  }
+
+  .more a:hover {
+    color: var(--text);
+  }
+
+  .more img {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+  }
+
+  .legal {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 16px 0 40px;
+  }
+
+  .footer-404 .legal {
+    padding-top: 24px;
   }
 
   .top {
@@ -52,5 +143,17 @@ const year = new Date().getFullYear();
 
   .top:hover {
     color: var(--text);
+  }
+
+  @media (max-width: 760px) {
+    .maker {
+      flex-wrap: wrap;
+    }
+
+    .more {
+      margin-left: 0;
+      justify-content: flex-start;
+      width: 100%;
+    }
   }
 </style>

@@ -1,5 +1,4 @@
 import sharp from 'sharp';
-import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,14 +31,6 @@ header.writeUInt32LE(22, 18);
 writeFileSync(join(site, 'public/favicon.ico'), Buffer.concat([header, png]));
 
 for (const lang of ['en', 'zh']) {
-  const gif = join(repo, 'docs/assets/promo', lang === 'zh' ? 'fanito-demo-zh.gif' : 'fanito-demo.gif');
-  const panel = join(site, 'public', `panel-${lang}`);
-  await sharp(gif).webp({ quality: 94 }).toFile(panel + '.webp');
-  execFileSync('ffmpeg', [
-    '-loglevel', 'error', '-y', '-i', gif, '-vf', 'fps=12', '-an',
-    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '16', '-movflags', '+faststart', panel + '.mp4',
-  ]);
-
   // 分享图保留风扇读数与温度曲线，避免把整个面板缩得太小。
   const caption = lang === 'zh' ? '在菜单栏看温度，调风扇。' : 'Fan control for your Mac.';
   const background = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
@@ -58,7 +49,14 @@ for (const lang of ['en', 'zh']) {
     </g>
     <path d="M88 478 H327" stroke="url(#line)" stroke-linecap="round" stroke-width="7"/>
   </svg>`);
-  const shot = await sharp(gif, { page: 30 }).resize(476).extract({ left: 0, top: 0, width: 476, height: 553 }).png().toBuffer();
+  // 面板截图取自首页视频的首帧封面（prepare-videos.mjs 生成），按面板圆角裁掉上面两个角；下边贴着图片底边，不用圆角
+  const [w, h, r] = [476, 553, 25];
+  const shot = await sharp(join(site, 'src/assets/media', `panel-${lang}.webp`))
+    .resize(w)
+    .extract({ left: 0, top: 0, width: w, height: h })
+    .composite([{ input: Buffer.from(`<svg width="${w}" height="${h}"><rect width="${w}" height="${h + r}" rx="${r}" fill="#fff"/></svg>`), blend: 'dest-in' }])
+    .png()
+    .toBuffer();
   await sharp(background).composite([
     { input: await rounded(114), left: 88, top: 91 },
     { input: shot, left: 647, top: 77 },

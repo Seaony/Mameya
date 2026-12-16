@@ -1,6 +1,7 @@
 ---
 // 亮暗切换：图标显示当前主题，没手动选过时跟随系统；图标靠 CSS 按实际主题显示，首屏不会跳。
 // 主站和产品官网共用；页面 <head> 里要有在首次绘制前读出 localStorage 主题的内联脚本。
+// 想换图标就传 light / dark 两个插槽，元素要带 when-light / when-dark 类名。
 import Icon from './Icon.astro';
 
 interface Props {
@@ -12,8 +13,8 @@ const { toDark, toLight } = Astro.props;
 ---
 
 <button class="theme" type="button" aria-label={toDark} data-theme-toggle data-to-dark={toDark} data-to-light={toLight}>
-  <Icon class="when-light" name="sun" size={18} />
-  <Icon class="when-dark" name="moon" size={18} />
+  <slot name="light"><Icon class="when-light" name="sun" size={18} /></slot>
+  <slot name="dark"><Icon class="when-dark" name="moon" size={18} /></slot>
 </button>
 
 <script>
