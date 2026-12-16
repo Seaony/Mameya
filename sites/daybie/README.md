@@ -29,7 +29,7 @@
 - 首屏以下的素材在 `src/assets/story/`。啾啾插画 `birdN.webp` 取自 Daybie 仓库 `iOS/Art/birdN.webp`，去掉了边缘残留的半透明白边；探头的啾啾裁自 `design/啾啾原画/啾啾-六个动作.png`，走路的啾啾、信封邮票和日出邮局街景取自 `design/啾啾原画/送信之旅/`。文案里的台词、按钮名和信件原文都取自 App 的三语字符串，App 改了这里要跟着改。
 - `src/assets/story/<语言>/` 是三种语言的 App 截图，已套上 Apple Product Bezels 的 iPhone 17 Pro 银色外壳（宽 600px）。重拍时在 iPhone 17 Pro 模拟器上截 1206×2622 的图，按外壳 PNG 的屏幕开口（左上 72,69）合成；外壳素材受 Apple 设计资源许可约束，不放进仓库。
 - 手写字用 Daybie Post Bold 的网页子集，按 `unicode-range` 拆成 `letter-latin.woff2`（U+2E80 以下）和 `letter-cjk.woff2`（中日文），英文页只下载拉丁那份。新增标题或画面用字时检查对应那份是否包含这些字，字体许可在 `public/fonts/xiaolai-OFL.txt`。
-- 两段拟音默认不下载，第一次打开声音时才开始加载。纸纹 `grain.webp` 是无损 WebP。
+- 两段拟音默认不下载，第一次打开声音时才下载，用 Web Audio 整段解码进内存，按画面的秒数开始播放。线上的 Cloudflare 静态资源不回分段请求（Range），用 `<audio>` 直接播 mp3 时跳不到画面的进度，中途开声音会从头放；iOS 又只在点击当下允许出声，所以 `AudioContext` 要在点声音按钮时创建，并把 `navigator.audioSession` 设成播放类，静音键打开时也能听到。纸纹 `grain.webp` 是无损 WebP。
 - 分享图 `public/og/<语言>.jpg`（1200×630）用「留白海岸」原画做底，运行 `uvx --with pillow python sites/daybie/scripts/og.py` 重新生成；文案取自 `content.ts` 的名字和标题，那边改了要重跑。首页的 `<head>` 带 `WebSite` 和 `MobileApplication` 结构化数据（`src/layouts/Base.astro`）。
 
 在仓库根目录运行：

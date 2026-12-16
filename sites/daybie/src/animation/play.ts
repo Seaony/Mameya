@@ -11,19 +11,13 @@ const words = JSON.parse(canvas.dataset.words!);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const seal = document.querySelector<HTMLButtonElement>('#seal')!;
 const sound = document.querySelector<HTMLButtonElement>('#sound')!;
-// 默认静音，点开声音才下载配乐，不然每次打开都白下七百多 KB。
-// 刚开始下载时还跳不到画面的进度，等能跳了再对齐一次。
-const track = (src: string) => {
-  const audio = Object.assign(new Audio(src), { preload: 'none' });
-  audio.addEventListener('timeupdate', () => {
-    const at = (performance.now() - since) / 1000;
-    const { seekable } = audio;
-    if (audio.paused || Math.abs(audio.currentTime - at) < 0.25) return;
-    if (seekable.length && seekable.end(seekable.length - 1) >= at) audio.currentTime = at;
-  });
-  return audio;
-};
-const tracks = { intro: track(before), letter: track(after) };
+// 默认静音，点开声音才下载拟音，不然每次打开都白下七百多 KB。
+// 用 Web Audio 播：iOS 只认点击当下解锁声音；整段解码进内存，线上不回分段请求也能从画面的任意秒数开始放。
+const sources = { intro: before, letter: after };
+const buffers: { intro?: AudioBuffer; letter?: AudioBuffer } = {};
+const loading = new Set<string>();
+let audio: AudioContext | undefined;
+let voice: AudioBufferSourceNode | undefined;
 let state: 'start' | 'intro' | 'wait' | 'letter' | 'read' = 'start';
 let since = 0;
 let hiddenAt = 0;
@@ -72,20 +66,51 @@ function updateSoundLabel() {
 }
 
 function silence() {
-  tracks.intro.pause();
-  tracks.letter.pause();
+  voice?.stop();
+  voice = undefined;
 }
 
 function syncSound() {
   silence();
-  if (!enabled || (state !== 'intro' && state !== 'letter')) return;
-  const track = tracks[state];
-  track.currentTime = (performance.now() - since) / 1000;
-  track.play().catch((error) => {
-    if (error.name === 'AbortError') return;
-    enabled = false;
-    updateSoundLabel();
-  });
+  if (!enabled || document.hidden || (state !== 'intro' && state !== 'letter')) return;
+  const buffer = buffers[state];
+  if (!audio || !buffer) return; // 还在下载，下好后会再同步
+  const offset = (performance.now() - since) / 1000;
+  if (offset >= buffer.duration) return;
+  voice = audio.createBufferSource();
+  voice.buffer = buffer;
+  voice.connect(audio.destination);
+  voice.start(0, offset);
+}
+
+// 只在点击声音按钮时调用：iOS 要在点击当下创建并恢复 AudioContext 才肯出声
+function loadSound() {
+  // iOS 静音键打开时 Web Audio 默认不出声，声明成播放类，和原来用 <audio> 时一样能听到
+  if ('audioSession' in navigator) (navigator.audioSession as { type: string }).type = 'playback';
+  audio ??= new AudioContext();
+  audio.resume();
+  const context = audio;
+  for (const key of ['intro', 'letter'] as const) {
+    if (buffers[key] || loading.has(key)) continue;
+    loading.add(key);
+    fetch(sources[key])
+      .then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.arrayBuffer();
+      })
+      .then((data) => context.decodeAudioData(data))
+      .then((buffer) => {
+        buffers[key] = buffer;
+        if (state === key) syncSound();
+      })
+      .catch(() => {
+        // 下载失败就把声音关掉，按钮和实际一致；再点一次会重新下载
+        enabled = false;
+        updateSoundLabel();
+        silence();
+      })
+      .finally(() => loading.delete(key));
+  }
 }
 
 function reveal() {
@@ -193,8 +218,7 @@ document.querySelector('#skip')!.addEventListener('click', () => {
 seal.onclick = () => run('letter');
 sound.onclick = () => {
   enabled = !enabled;
-  // 开声音时两段一起下，播到拆信那段不用再等；改 preload 浏览器就会接着加载，不用再调 load()
-  for (const audio of Object.values(tracks)) audio.preload = 'auto';
+  if (enabled) loadSound();
   updateSoundLabel();
   syncSound();
 };
