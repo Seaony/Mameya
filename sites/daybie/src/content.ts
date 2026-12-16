@@ -5,10 +5,10 @@ export const langs = ['en', 'zh', 'ja'] as const;
 export type Lang = (typeof langs)[number];
 export type Page = 'home' | 'privacy' | 'terms';
 
-export const locales: Record<Lang, { path: string; htmlLang: string; hreflang: string; label: string }> = {
-  en: { path: '/', htmlLang: 'en', hreflang: 'en', label: 'English' },
-  zh: { path: '/zh/', htmlLang: 'zh-CN', hreflang: 'zh-Hans', label: '简体中文' },
-  ja: { path: '/ja/', htmlLang: 'ja', hreflang: 'ja', label: '日本語' },
+export const locales: Record<Lang, { path: string; htmlLang: string; hreflang: string; ogLocale: string; label: string }> = {
+  en: { path: '/', htmlLang: 'en', hreflang: 'en', ogLocale: 'en_US', label: 'English' },
+  zh: { path: '/zh/', htmlLang: 'zh-CN', hreflang: 'zh-Hans', ogLocale: 'zh_CN', label: '简体中文' },
+  ja: { path: '/ja/', htmlLang: 'ja', hreflang: 'ja', ogLocale: 'ja_JP', label: '日本語' },
 };
 
 export const pages: Page[] = ['home', 'privacy', 'terms'];
@@ -22,6 +22,7 @@ export const t = {
     name: 'Daybie',
     title: 'Daybie — Countdowns and letters to your future self',
     description: 'Count down to birthdays, trips and anniversaries on your iPhone. Write a letter today and choose the day your future self can open it.',
+    shareAlt: 'Pip walks along the coast road with a mail bag, toward the sea and the lighthouse',
     scene: 'Pip writes a letter to open at the seaside',
     skip: 'Skip',
     again: 'Watch again',
@@ -127,6 +128,7 @@ export const t = {
     name: '啾啾倒数日',
     title: '啾啾倒数日 — 记下期待的日子，给未来的自己写信',
     description: '啾啾倒数日是一款手帐风的 iPhone 倒数日应用。数着离生日、旅行和纪念日还有几天，也可以给未来的自己写封信，留到那天拆开。',
+    shareAlt: '啾啾背着邮包，沿着海边的路走向大海和灯塔',
     scene: '啾啾给海边的自己寄了一封信',
     skip: '跳过',
     again: '再看一遍',
@@ -232,6 +234,7 @@ export const t = {
     name: 'Daybie',
     title: 'Daybie — 大切な日までのカウントダウンと、未来の自分への手紙',
     description: 'Daybieは、誕生日や旅行、記念日までの日数を数える、手描きの手帳風のiPhoneアプリ。未来の自分に手紙を書いて、届けたい日を選べます。',
+    shareAlt: 'ピピが郵便かばんを提げて、海辺の道を灯台のほうへ歩いていきます',
     scene: 'ピピが海辺の自分に手紙を出すお話',
     skip: 'スキップ',
     again: 'もう一度見る',

@@ -11,7 +11,19 @@ const words = JSON.parse(canvas.dataset.words!);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const seal = document.querySelector<HTMLButtonElement>('#seal')!;
 const sound = document.querySelector<HTMLButtonElement>('#sound')!;
-const tracks = { intro: new Audio(before), letter: new Audio(after) };
+// 默认静音，点开声音才下载配乐，不然每次打开都白下七百多 KB。
+// 刚开始下载时还跳不到画面的进度，等能跳了再对齐一次。
+const track = (src: string) => {
+  const audio = Object.assign(new Audio(src), { preload: 'none' });
+  audio.addEventListener('timeupdate', () => {
+    const at = (performance.now() - since) / 1000;
+    const { seekable } = audio;
+    if (audio.paused || Math.abs(audio.currentTime - at) < 0.25) return;
+    if (seekable.length && seekable.end(seekable.length - 1) >= at) audio.currentTime = at;
+  });
+  return audio;
+};
+const tracks = { intro: track(before), letter: track(after) };
 let state: 'start' | 'intro' | 'wait' | 'letter' | 'read' = 'start';
 let since = 0;
 let hiddenAt = 0;
@@ -181,6 +193,8 @@ document.querySelector('#skip')!.addEventListener('click', () => {
 seal.onclick = () => run('letter');
 sound.onclick = () => {
   enabled = !enabled;
+  // 开声音时两段一起下，播到拆信那段不用再等；改 preload 浏览器就会接着加载，不用再调 load()
+  for (const audio of Object.values(tracks)) audio.preload = 'auto';
   updateSoundLabel();
   syncSound();
 };
@@ -208,8 +222,9 @@ if (ctx) {
   new ResizeObserver(resize).observe(intro);
   if (!seen) root.classList.add('opening');
   root.classList.remove('loading');
+  // 字体按字符范围拆了两份，带上画布要写的字，中日文那份也一起等到
   document.fonts
-    .load('700 26px Daybie')
+    .load('700 26px Daybie', 'Daybie' + canvas.dataset.words)
     .catch(() => [])
     .then(() => {
       if (state !== 'start') return;

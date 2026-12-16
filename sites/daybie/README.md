@@ -28,7 +28,9 @@
 - `src/animation/film.js` 按秒编排镜头，`draw.js` 绘制角色与道具，`shore.js` 绘制海岸。调整动作时间时一并校准 `src/assets/opening/` 下的两段拟音。
 - 首屏以下的素材在 `src/assets/story/`。啾啾插画 `birdN.webp` 取自 Daybie 仓库 `iOS/Art/birdN.webp`，去掉了边缘残留的半透明白边；探头的啾啾裁自 `design/啾啾原画/啾啾-六个动作.png`，走路的啾啾、信封邮票和日出邮局街景取自 `design/啾啾原画/送信之旅/`。文案里的台词、按钮名和信件原文都取自 App 的三语字符串，App 改了这里要跟着改。
 - `src/assets/story/<语言>/` 是三种语言的 App 截图，已套上 Apple Product Bezels 的 iPhone 17 Pro 银色外壳（宽 600px）。重拍时在 iPhone 17 Pro 模拟器上截 1206×2622 的图，按外壳 PNG 的屏幕开口（左上 72,69）合成；外壳素材受 Apple 设计资源许可约束，不放进仓库。
-- 手写字用 Daybie Post Bold 的网页子集。新增标题或画面用字时检查 `src/assets/opening/letter.woff2` 是否包含这些字，字体许可在 `public/fonts/xiaolai-OFL.txt`。
+- 手写字用 Daybie Post Bold 的网页子集，按 `unicode-range` 拆成 `letter-latin.woff2`（U+2E80 以下）和 `letter-cjk.woff2`（中日文），英文页只下载拉丁那份。新增标题或画面用字时检查对应那份是否包含这些字，字体许可在 `public/fonts/xiaolai-OFL.txt`。
+- 两段拟音默认不下载，第一次打开声音时才开始加载。纸纹 `grain.webp` 是无损 WebP。
+- 分享图 `public/og/<语言>.jpg`（1200×630）用「留白海岸」原画做底，运行 `uvx --with pillow python sites/daybie/scripts/og.py` 重新生成；文案取自 `content.ts` 的名字和标题，那边改了要重跑。首页的 `<head>` 带 `WebSite` 和 `MobileApplication` 结构化数据（`src/layouts/Base.astro`）。
 
 在仓库根目录运行：
 

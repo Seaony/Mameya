@@ -1,8 +1,17 @@
+/* 按字符范围拆成两份，英文页只下载拉丁那份 */
 @font-face {
   font-family: Daybie;
-  src: url(../assets/opening/letter.woff2);
+  src: url(../assets/opening/letter-latin.woff2);
   font-weight: 700;
   font-display: swap;
+  unicode-range: U+0000-2E7F;
+}
+@font-face {
+  font-family: Daybie;
+  src: url(../assets/opening/letter-cjk.woff2);
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+2E80-10FFFF;
 }
 
 html.home {
@@ -66,7 +75,7 @@ html.home {
   content: '';
   position: absolute;
   inset: 0;
-  background: url(../assets/opening/grain.png);
+  background: url(../assets/opening/grain.webp);
   opacity: 0.13;
   pointer-events: none;
 }
@@ -467,7 +476,7 @@ html.home .footer {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url(../assets/opening/grain.png);
+  background: url(../assets/opening/grain.webp);
   opacity: 0.08;
 }
 #story > * {
