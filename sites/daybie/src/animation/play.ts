@@ -24,6 +24,13 @@ let inView = true;
 let near = false;
 let turn = 0;
 let scene: ReturnType<typeof filmFrame>;
+// 看完或跳过开场后记下日期，当天再来直接进首页。
+const seenKey = 'daybie-opening';
+const today = () => new Date().toDateString();
+let seen = false;
+try {
+  seen = localStorage.getItem(seenKey) === today();
+} catch {}
 
 function draw(time: number) {
   filmTime = time;
@@ -49,11 +56,7 @@ function resize() {
 
 function updateSoundLabel() {
   sound.setAttribute('aria-pressed', String(enabled));
-  sound.querySelector('span')!.textContent = enabled
-    ? sound.dataset.off!
-    : state === 'wait'
-      ? sound.dataset.replay!
-      : sound.dataset.on!;
+  sound.setAttribute('aria-label', enabled ? sound.dataset.off! : sound.dataset.on!);
 }
 
 function silence() {
@@ -79,6 +82,9 @@ function reveal() {
   seal.hidden = true;
   draw(finished);
   root.classList.remove('opening');
+  try {
+    localStorage.setItem(seenKey, today());
+  } catch {}
   resumeCoast();
 }
 
@@ -133,7 +139,6 @@ function tick(now: number) {
     state = 'wait';
     seal.hidden = false;
     requestAnimationFrame(() => prepareShore());
-    updateSoundLabel();
   }
   if (state === 'letter' && elapsed >= finished - delivery) return reveal();
 
@@ -157,12 +162,12 @@ function run(which: 'intro' | 'letter') {
   hiddenAt = document.hidden ? since : 0;
   last = -100;
   seal.hidden = true;
-  updateSoundLabel();
   if (which === 'intro') {
     idle = 0;
     turn = 0;
     near = false;
-    window.scrollTo(0, 0);
+    // 页面开了平滑滚动，重播要直接回到顶部
+    window.scrollTo({ top: 0, behavior: 'instant' });
     root.classList.add('opening');
   }
   syncSound();
@@ -177,12 +182,9 @@ seal.onclick = () => run('letter');
 sound.onclick = () => {
   enabled = !enabled;
   updateSoundLabel();
-  if (state === 'wait' && enabled) run('intro');
-  else syncSound();
+  syncSound();
 };
-for (const button of document.querySelectorAll('#again, #replay')) {
-  button.addEventListener('click', () => run('intro'));
-}
+document.querySelectorAll('[data-again]').forEach((button) => button.addEventListener('click', () => run('intro')));
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -198,42 +200,20 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-const tabs = document.querySelectorAll<HTMLButtonElement>('#tabs button');
-const screen = document.querySelector<HTMLImageElement>('#screen')!;
-function show(index: number) {
-  tabs.forEach((btn, i) => {
-    const panel = document.getElementById(btn.getAttribute('aria-controls')!)!;
-    panel.hidden = index !== i;
-    btn.setAttribute('aria-pressed', String(index === i));
-    if (index === i) {
-      screen.src = btn.dataset.screen!;
-      screen.alt = panel.querySelector('h2')!.textContent!;
-    }
-  });
-}
-
-tabs.forEach((btn, i) => (btn.onclick = () => show(i)));
-document.querySelectorAll<HTMLElement>('[data-jump]').forEach((btn) => {
-  btn.onclick = (event) => {
-    event.preventDefault();
-    show(Number(btn.dataset.jump));
-    document.querySelector('#about')!.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth' });
-  };
-});
-
 // 先确认能绘制，脚本或画布不可用时仍能访问正文和支持邮箱。
 if (ctx) {
   root.classList.add('playing');
+  if (seen) filmTime = finished;
   resize();
   new ResizeObserver(resize).observe(intro);
-  root.classList.add('opening');
+  if (!seen) root.classList.add('opening');
   root.classList.remove('loading');
   document.fonts
     .load('700 26px Daybie')
     .catch(() => [])
     .then(() => {
       if (state !== 'start') return;
-      if (reduced.matches) reveal();
+      if (reduced.matches || seen) reveal();
       else run('intro');
     });
 }

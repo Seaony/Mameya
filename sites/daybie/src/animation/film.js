@@ -13,6 +13,7 @@ import {
   label,
   stamp,
   envelope,
+  suitcase,
   feet,
   wing,
   bird,
@@ -877,7 +878,8 @@ function receive(x = 0, y = restingY, a = -0.08, sx = 2.08, sy = 1.25) {
       },
       h,
     );
-  if (pull === 1) sheet();
+  paper.drawCase();
+  if (pull === 1 && !paper.seated) sheet();
 
   // 翅尖而非外接矩形的左上角对准握点。
   const hand = mix(dim * (1.45 + 0.36 * study), paper.s * 0.86, shoulder);
@@ -889,7 +891,7 @@ function receive(x = 0, y = restingY, a = -0.08, sx = 2.08, sy = 1.25) {
   const [rightX, rightY] = onPaper(85 + study, -40 + 55 * study);
   const [rx, ry] = onEnvelope(mix(78, 2, touch), mix(7, sealY, touch));
   const bank = smooth(u, 6.78, 7.77);
-  if (assist)
+  if (assist && !paper.seated)
     at(
       mix(-395, mix(lx, leftX, transfer), assist),
       mix(outside, mix(ly, leftY, transfer), assist),
@@ -906,7 +908,7 @@ function receive(x = 0, y = restingY, a = -0.08, sx = 2.08, sy = 1.25) {
       },
       1,
     );
-  if (reach)
+  if (reach && !paper.seated)
     feather(
       mix(420, mix(rx, rightX, take), reach),
       mix(outside, mix(ry, rightY, take), reach),
@@ -925,16 +927,23 @@ function retreat(px, py, pa, scale, u) {
   const seaScale = mix(1.15 - 0.15 * wide, mobile ? 1 : 1.22, home);
   const shoulder = smooth(u, 7.05, 8.25);
   const pullback = Math.pow(4.85 * Math.max(1, viewH / 500), 1 - wide);
-  const zoom = mix(0.83 * seaScale, 1.41, home) * pullback;
+  // 沙滩落点沿用原来的推镜；坐上旅行箱后画面要多容下箱子，啾啾放大得少一些。
+  const camera = mix(0.83 * seaScale, 1.41, home) * pullback;
+  const zoom = camera * mix(1, mobile ? 0.66 : 0.8, home);
   // 相机越过帽子后，脚印、脚尖与影子共用沙滩上的同一落点。
   const pitch = (viewH + 154 * zoom) * (1 - smooth(u, 6.93, 8.48));
-  const footY = pitch + 8 * (1 - home) + 118 * zoom;
+  const footY = pitch + 8 * (1 - home) + 118 * camera;
   const by = footY - 118 * zoom;
   alpha(coast, () => at(0, 0, 0, seaScale, () => drawShore(c, u - 0.4, mobile, home, footY / seaScale, pullback)));
-  const hug = smooth(u, 12.63, 13.56) - smooth(u, 16.88, 18.04);
+  const hug = smooth(u, 12.63, 13.56);
   const dip = smooth(u, 12.33, 12.95) - smooth(u, 13.11, 13.94);
-  const turn = smooth(u, 13.63, 14.69) - smooth(u, 15.92, 17.12) + hoverTurn;
-  const blink = u < finished - delivery ? face(u, 15.23) : face((u + delivery - finished) % 3.8, 2.71);
+  const turn = smooth(u, 13.63, 14.69);
+  const crouch = smooth(u, 15.5, takeoff);
+  const blink =
+    u < finished - delivery ? Math.max(face(u, 15.23), face(u, 16.95)) : face((u + delivery - finished) % 3.8, 2.71);
+  const seated = u >= takeoff;
+  // 旅行箱立在啾啾和大海之间，镜头推近时落到定格画面的位置。
+  const caseY = footY + mix(-20, 12, home) * zoom;
   const x = mix(px, (-109 + 27 * hug + 5 * turn) * zoom, shoulder);
   const y = mix(py + lower * (viewH + 86), by + (19 - 26 * dip - 2 * hug) * zoom, shoulder);
   const s = mix(scale * (1 - 0.23 * lower), zoom * 0.58, shoulder);
@@ -945,11 +954,53 @@ function retreat(px, py, pa, scale, u) {
     s,
     a,
     shoulder,
+    seated,
+    drawCase() {
+      if (u > 7.02) at(0, caseY, 0, zoom, suitcase);
+    },
     drawBack() {
       if (u <= 7.02) return;
-      at(0, by, 0, zoom, () => shoreBird(u, turn, dip, hug, blink));
+      if (seated) at(0, caseY, 0, zoom, () => perch(u, hoverTurn, blink));
+      else
+        at(0, footY, 0, zoom, () => {
+          // 起跳前蹲一下，脚掌留在沙上。
+          c.scale(1 + 0.05 * crouch, 1 - 0.08 * crouch);
+          c.translate(0, -118);
+          shoreBird(u, turn, dip, hug, blink);
+        });
     },
   };
+}
+// 起跳时换成正面画法。转身后的侧脸与 look=-1 的正脸位置接近，动起来看不出切换。
+const takeoff = 15.85;
+// 往后跳上旅行箱坐好，再抬头看海鸥；鼠标靠近时转过来看你。原点在箱底中央。
+function perch(u, meet, blink) {
+  const jump = range(u, takeoff, takeoff + 0.5);
+  const sit = smooth(u, takeoff + 0.42, takeoff + 0.52);
+  const stretch = arc(u, takeoff, takeoff + 0.32);
+  const land = arc(u, takeoff + 0.45, takeoff + 0.85);
+  const settle = smooth(u, takeoff, takeoff + 0.6);
+  const up = smooth(u, 17.1, 17.75);
+  const breath = sin(u * 2.05) * sit;
+  // 起跳点是站在箱前沙上时的身体中心，抛物线最高处略高于座位再落下。
+  const y = mix(-98, -236, jump) - 70 * arc(jump, 0, 1) + 1.5 * breath;
+  const px = mix(-77, -128, settle),
+    py = mix(17, 40, settle) - 0.5 * breath;
+  at(0, y + 100, 0, 1, () => {
+    c.scale(1 - 0.05 * stretch + 0.07 * land, 1 + 0.07 * stretch - 0.1 * land);
+    c.translate(0, -100);
+    at(px, py, mix(-0.1, -0.3, settle), mix(0.58, 0.6, settle), paperText);
+    bird({
+      look: mix(mix(mix(-1, 0, settle), -0.85, up), 0, meet),
+      gaze: mix(mix(-0.3 * stretch, -1.5, up), 0, meet),
+      tilt: mix(mix(0.03, -0.12, up), 0.03, meet),
+      blink,
+      flap: 0.06 * sin(u * 2.4) + 0.5 * arc(u, takeoff, takeoff + 0.6),
+    });
+    wing(mix(-102, -92, settle), mix(52, 36, settle), 2.3, 34, 20);
+    if (sit < 0.5) feet(90, u * 9);
+    else for (const x of [-36, 32]) at(x, 89, 0, 1, () => line('M-10 5L0 -6L10 5M0 -6L-1 8', '#603523', 5));
+  });
 }
 
 // 缓存一圈参差的干笔边，只在镜头碰到画幅时留下纸白。
