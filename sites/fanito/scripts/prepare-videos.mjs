@@ -1,6 +1,6 @@
 // 用面板实录生成首页的视频：整块面板（首屏）和三段放大切片（功能段），外加各自的首帧海报。
 // 用法（在 Mameya 根目录）：node sites/fanito/scripts/prepare-videos.mjs <中文录像> <英文录像>
-// 录法见 README：面板要在前台打开（失焦会变成不透明的深色底），按面板窗口的位置和大小区域录屏，得到 800×1456 的 2 倍画面。
+// 录法见 README：面板要在前台打开（失焦会变成不透明的深色底），按面板窗口的位置和大小区域录屏，得到 800×1606 的 2 倍画面。
 // 每段视频出两份：AV1（同画质下体积约为 H.264 的一半，Chrome、Firefox 和 M3 以后的 Safari 用）和 H.264（其余浏览器的后备）。
 // 输出到 src/assets/media，构建时 Vite 会加上哈希文件名，可以长期缓存。
 import sharp from 'sharp';
@@ -17,7 +17,7 @@ if (!zh || !en) {
 const out = fileURLToPath(new URL('../src/assets/media', import.meta.url));
 mkdirSync(out, { recursive: true });
 
-// 切片位置按 800×1456 的面板量出（宽:高:x:y）：风扇转速、温度历史、系统六区块；模式切换条只要静图
+// 切片位置按 800×1606 的面板量出（宽:高:x:y）：风扇转速、温度历史、系统六区块；模式切换条只要静图
 const clips = { fans: '776:208:12:96', history: '776:416:12:456', system: '776:456:12:900' };
 const presets = '776:136:12:300';
 

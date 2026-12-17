@@ -29,6 +29,6 @@ npx astro check --root sites/fanito
 首页视频来自真实面板的 60fps 实录，不用 README 动图：
 
 1. 在 Fanito 设置里把语言切到中文，点菜单栏的 Fanito 图标，把面板打开在前台。面板失焦会变成不透明的深色底，录之前不要再点别处。
-2. 用 `cua-driver` 的 `list_windows` 查面板窗口的位置（宽 400、高 728 点），按这个区域录 15 秒左右：`screencapture -v -V 15 -R x,y,400,728 -x 面板实录-中文-原始.mov`。录的时候不动鼠标，得到 800×1456 的 2 倍画面。
+2. 用 `cua-driver` 的 `list_windows` 查面板窗口的位置（宽 400、高 803 点），按这个区域录 15 秒左右：`screencapture -v -V 15 -R x,y,400,803 -x 面板实录-中文-原始.mov`。录的时候不动鼠标，得到 800×1606 的 2 倍画面。
 3. 在设置里切到英文，再录一份。
-4. 在 Mameya 根目录运行 `node sites/fanito/scripts/prepare-videos.mjs <中文录像> <英文录像>`，在 `src/assets/media` 生成首屏视频、三段切片（各有 AV1 和 H.264 两份）和各自的首帧封面，再运行 `prepare-assets.mjs` 更新分享图。切片位置在脚本里按 800×1456 量好，面板布局变了要重新量。压缩参数按 VMAF 对齐过画质（H.264 CRF 18 与 AV1 CRF 42 都在 96.8 以上），改参数后用 FFmpeg 的 `libvmaf` 对比原始录像再定。
+4. 在 Mameya 根目录运行 `node sites/fanito/scripts/prepare-videos.mjs <中文录像> <英文录像>`，在 `src/assets/media` 生成首屏视频、三段切片（各有 AV1 和 H.264 两份）和各自的首帧封面，再运行 `prepare-assets.mjs` 更新分享图。切片位置在脚本里按 800×1606 量好，面板布局变了要重新量。压缩参数按 VMAF 对齐过画质（H.264 CRF 18 与 AV1 CRF 42 都在 96.8 以上），改参数后用 FFmpeg 的 `libvmaf` 对比原始录像再定。
