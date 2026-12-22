@@ -31,6 +31,9 @@
     "dev:airy": "cd sites/airy && astro dev",
     "build:airy": "astro build --root sites/airy",
     "deploy:airy": "astro build --root sites/airy && wrangler deploy -c sites/airy/wrangler.jsonc",
+    "dev:ori": "cd sites/ori && astro dev",
+    "build:ori": "astro build --root sites/ori",
+    "deploy:ori": "astro build --root sites/ori && wrangler deploy -c sites/ori/wrangler.jsonc",
     "astro": "astro"
   },
   "dependencies": {

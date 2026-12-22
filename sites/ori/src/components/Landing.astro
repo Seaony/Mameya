@@ -1,0 +1,258 @@
+---
+import { links, t, type Lang } from '../content';
+import { large, small } from '../map';
+import Composer from './Composer.astro';
+import Device from './Device.astro';
+import Facts from './Facts.astro';
+import Heading from './Heading.astro';
+import Icon from './Icon.astro';
+import Map from './Map.astro';
+import Phone from './Phone.astro';
+import Rows from './Rows.astro';
+import Shot from './Shot.astro';
+import Title from './Title.astro';
+import Watch from './Watch.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = t[lang];
+const { hero, how, entry, find, files, devices, more, price, faq, end } = c;
+---
+
+<header class="hero">
+  <div class="w">
+    <Shot class="app up" name="icon" alt="Ori" eager />
+    <h1 class="up" style="--t:.04s"><Title text={hero.title} /><i class="ca"></i></h1>
+    <p class="lead up" style="--t:.08s">{hero.lead[0]}<br />{hero.lead[1]}</p>
+    <div class="cta up" style="--t:.12s">
+      <a class="btn" href="#get">{c.appStore}</a>
+      <a class="lk" href="#get">{c.mac}</a>
+    </div>
+    <p class="tiny up" style="--t:.14s">{hero.trial}</p>
+  </div>
+  <div class="pad stage up" style="--d:48px;--t:.18s">
+    <div id="sky" aria-hidden="true"><canvas></canvas></div>
+    <div class="side l">
+      <figure><Composer lang={lang} kind="talk" eager /><figcaption>{hero.talk}</figcaption></figure>
+      <div class="pair">
+        <figure><Shot class="wg" name="w2" lang={lang} alt={find.heat[2]} eager /><figcaption>{hero.heat}</figcaption></figure>
+        <figure><Watch lang={lang} eager /><figcaption>{hero.watch}</figcaption></figure>
+      </div>
+    </div>
+    <Phone lang={lang} alt={hero.phone} />
+    <div class="side r">
+      <figure><Composer lang={lang} kind="photo" eager /><figcaption>{hero.photo}</figcaption></figure>
+      <figure><div class="mini"><Map data={small} labels={find.map} alt={find.graph.alt} /></div><figcaption>{hero.map}</figcaption></figure>
+    </div>
+  </div>
+  <Facts items={hero.facts} />
+</header>
+
+<main>
+  <section id="how">
+    <Heading tag={how.tag} title={how.title} lead={how.lead} />
+    <div class="w grid">
+      <article class="pad wide wr rv">
+        <h3>{how.write[0]}</h3>
+        <p>{how.write[1]}</p>
+        <Rows items={how.rows} />
+        <div class="kb"><Composer lang={lang} kind="write" /><Shot name="k-keys" lang={lang} alt={how.keyboard} /></div>
+      </article>
+      <article class="pad half sp rv"><h3>{how.talk[0]}</h3><p set:html={how.talk[1]} /><Composer lang={lang} kind="talk" /></article>
+      <article class="pad half sp rv"><h3>{how.snap[0]}</h3><p set:html={how.snap[1]} /><Composer lang={lang} kind="photo" /></article>
+    </div>
+    <Facts items={how.facts} />
+  </section>
+
+  <section id="entry">
+    <Heading tag={entry.tag} title={entry.title} lead={entry.lead} />
+    <div class="w grid ent">
+      <article class="pad third rv">
+        <h3>{entry.home[0]}</h3>
+        <p>{entry.home[1]}</p>
+        <div class="v"><Shot class="wg" name="w1" lang={lang} alt={entry.home[2]} /></div>
+      </article>
+      <article class="pad third rv">
+        <h3>{entry.lock[0]}</h3>
+        <p>{entry.lock[1]}</p>
+        <div class="v ctl">
+          <span><Icon name="f:pencil-simple" /></span><span class="on"><Icon name="f:microphone" /></span>
+          <small>{entry.write}</small><small>{entry.speak}</small>
+        </div>
+      </article>
+      <article class="pad third rv">
+        <h3>{entry.action[0]}</h3>
+        <p>{entry.action[1]}</p>
+        <div class="v act"><div><Shot name="list" lang={lang} alt="" /><Shot name="frame" alt="" /></div><i></i></div>
+      </article>
+      <article class="pad third rv">
+        <h3>{entry.siri[0]}</h3>
+        <p>{entry.siri[1]}</p>
+        <div class="v siri"><q>{entry.siri[2]}</q><em><Icon name="b:check" />{entry.siri[3]}</em></div>
+      </article>
+      <article class="pad third rv">
+        <h3>{entry.share[0]}</h3>
+        <p>{entry.share[1]}</p>
+        <div class="v shr">
+          <div><Shot name="coast" alt="" /><p><b>{entry.share[2]}</b><span>{entry.share[3]}</span></p></div>
+          <em><Icon name="b:check" />{entry.share[4]}</em>
+        </div>
+      </article>
+      <article class="pad third rv"><h3>{entry.watch[0]}</h3><p>{entry.watch[1]}</p><div class="v"><Watch lang={lang} /></div></article>
+    </div>
+  </section>
+
+  <section id="find">
+    <Heading tag={find.tag} title={find.title} lead={find.lead} />
+    <div class="w grid">
+      <article class="pad half tall rv">
+        <h3>{find.search.title}</h3>
+        <p>{find.search.text}</p>
+        <div class="found"><Shot name="search-ui" lang={lang} alt={find.search.alt} /></div>
+      </article>
+      <article class="pad half tall rv" id="graph">
+        <h3>{find.graph.title}</h3>
+        <p>{find.graph.text}</p>
+        <div class="mp"><Map data={large} labels={find.map} alt={find.graph.alt} /></div>
+      </article>
+      <article class="pad third md rv">
+        <h3>{find.line[0]}</h3>
+        <p>{find.line[1]}</p>
+        <div class="cards">
+          {
+            find.notes.map(([device, time, text, tag, image]) => (
+              <div class="note">
+                <p>{text}</p>
+                {image && <div class="th"><Shot name={`t-${image}`} alt="" /></div>}
+                <div class="mt"><Device name={device} /><span>{time}</span><i>{tag}</i><b><Icon name="b:dots-three" /></b></div>
+              </div>
+            ))
+          }
+        </div>
+      </article>
+      <article class="pad third md rv">
+        <h3>{find.heat[0]}</h3>
+        <p>{find.heat[1]}</p>
+        <div class="ct"><Shot class="wg" name="w2" lang={lang} alt={find.heat[2]} /></div>
+      </article>
+      <article class="pad third md rv">
+        <h3>{find.tags[0]}</h3>
+        <p>{find.tags[1]}</p>
+        <p class="ex">{find.tags[2]} {find.tags[3].map((tag) => <><b>{tag}</b>{' '}</>)}</p>
+        <ul class="tags">{find.cloud.map(([tag, count]) => <li>{tag}<s>{count}</s></li>)}</ul>
+      </article>
+      <article class="pad wide why rv">
+        <div><h3>{find.why[0]}</h3><p set:html={find.why[1]} /><Rows items={find.whyRows} /></div>
+        <div class="rel"><Shot name="c-rel" lang={lang} alt={find.why[2]} /></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="files">
+    <Heading tag={files.tag} title={files.title} lead={files.lead} />
+    <div class="w">
+      <div class="pad eq rv">
+        <figure>
+          <div>
+            <p>{files.note}</p>
+            <p class="ph2"><Shot name="f1" alt={files.alts[0]} /><Shot name="f2" alt={files.alts[1]} /></p>
+            <p class="meta"><Device name="phone" />{files.date}{files.tags.map((tag) => <i>{tag}</i>)}</p>
+          </div>
+          <figcaption>{files.inApp}</figcaption>
+        </figure>
+        <i class="is"><Icon name="b:equals" /></i>
+        <figure>
+          <div>
+            <p>{files.note}</p>
+            <p class="ph2 md">![](assets/01.jpg)<br />![](assets/02.jpg)</p>
+            <p class="md"><em>{files.tags.join(' ')}</em></p>
+          </div>
+          <figcaption>{files.inFolder}</figcaption>
+        </figure>
+        <ol>
+          {files.path.map((part, i) => <li>{i === 0 && <Icon name="f:cloud" />}{i === files.path.length - 1 ? <b>{part}</b> : part}</li>)}
+        </ol>
+      </div>
+    </div>
+    <Facts items={files.facts} />
+  </section>
+
+  <section id="devices">
+    <Heading tag={devices.tag} title={devices.title} lead={devices.lead} />
+    <div class="w grid">
+      <article class="pad half wa rv"><h3>{devices.watch[0]}</h3><p>{devices.watch[1]}</p><div class="big"><Watch lang={lang} /></div></article>
+      <article class="pad half mac rv">
+        <h3>{devices.mac[0]}</h3>
+        <p>{devices.mac[1]}</p>
+        <dl>
+          <div><dt><kbd>⌥</kbd><kbd>⌘</kbd><kbd>N</kbd></dt><dd>{devices.mac[2]}</dd></div>
+          <div><dt><kbd>⌥</kbd><kbd>⌘</kbd><kbd>M</kbd></dt><dd>{devices.mac[3]}</dd></div>
+        </dl>
+        <Shot name="mac-main" lang={lang} alt={devices.mac[4]} />
+      </article>
+    </div>
+    <ol class="w path rv">
+      {
+        devices.path.map(([name, text], i) => (
+          <li>
+            <span class="ic">
+              {i === 0 && <Device name="watch" />}
+              {i === 1 && <Device name="phone" />}
+              {i === 2 && <Shot name="icloud" alt="" />}
+              {i === 3 && <Device name="mac" />}
+            </span>
+            <b>{name}</b>
+            <em>{text}</em>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section id="more">
+    <Heading tag={more.tag} title={more.title} lead={more.lead} />
+    <Rows items={more.rows} class="w ls rv" />
+  </section>
+
+  <section id="price">
+    <Heading tag={price.tag} title={price.title} lead={price.lead} />
+    <div class="w">
+      <article class="pad one rv">
+        <div>
+          <strong>{price.amount}</strong>
+          <p>{price.text}</p>
+          <a class="btn" href="#get">{price.cta}</a>
+        </div>
+        <ul>{price.list.map((item) => <li><Icon name="b:check" />{item}</li>)}</ul>
+      </article>
+    </div>
+    <Facts items={price.facts} />
+  </section>
+
+  <section id="faq">
+    <div class="w fq">
+      <h2 class="rv">{faq.title}</h2>
+      <div class="qa rv">
+        {faq.items.map(([question, answer], i) => <details name="faq" open={i === 0}><summary>{question}</summary><p>{answer}</p></details>)}
+      </div>
+      <p class="rv">{faq.more}</p>
+    </div>
+  </section>
+
+  <section class="end" id="get">
+    <div class="w">
+      <Shot name="owl" alt="" />
+      <h2><Title text={end.title} /></h2>
+      <div class="cta">
+        {links.appStore ? <a class="btn" href={links.appStore}>{c.appStore}</a> : <span class="btn soon">{c.appStoreSoon}</span>}
+        {links.mac ? <a class="lk" href={links.mac}>{c.mac}</a> : <span class="soon">{c.macSoon}</span>}
+      </div>
+      <p class="tiny">{end.need}</p>
+    </div>
+  </section>
+</main>
+
+<script src="../scripts/page.ts"></script>

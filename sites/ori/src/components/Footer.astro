@@ -1,0 +1,58 @@
+---
+import { href, links, locales, t, type Lang, type Page } from '../content';
+import Shot from './Shot.astro';
+
+interface Props {
+  lang: Lang;
+  page: Page;
+}
+
+const { lang, page } = Astro.props;
+const c = t[lang];
+const f = c.footer;
+const home = href(lang, 'home');
+const other: Lang = lang === 'en' ? 'zh' : 'en';
+const year = new Date().getFullYear();
+---
+
+<footer>
+  <div class="w">
+    <div>
+      <a class="logo" href={home}><Shot name="icon" alt="" />Ori</a>
+      <p>{f.tagline}</p>
+    </div>
+    <ul>
+      <li><b>{f.features}</b></li>
+      <li><a href={`${home}#how`}>{c.nav[0]}</a></li>
+      <li><a href={`${home}#entry`}>{c.nav[1]}</a></li>
+      <li><a href={`${home}#find`}>{c.nav[2]}</a></li>
+      <li><a href={`${home}#graph`}>{f.graph}</a></li>
+    </ul>
+    <ul>
+      <li><b>{f.about}</b></li>
+      <li><a href={`${home}#files`}>{c.nav[3]}</a></li>
+      <li><a href={`${home}#devices`}>{f.devices}</a></li>
+      <li><a href={`${home}#more`}>{c.nav[4]}</a></li>
+      <li><a href={`${home}#price`}>{c.nav[5]}</a></li>
+    </ul>
+    <ul>
+      <li><b>{f.support}</b></li>
+      <li><a href={`${home}#faq`}>{f.faq}</a></li>
+      <li><a href={links.feedback}>{f.feedback}</a></li>
+      <li><a href={href(lang, 'privacy')}>{c.privacy.link}</a></li>
+    </ul>
+    <small>
+      © {year} Ori
+      <a href={href(other, page)} lang={locales[other].htmlLang} hreflang={locales[other].hreflang} data-lang={other}>{locales[other].label}</a>
+    </small>
+  </div>
+</footer>
+
+<script>
+  // 手动切过语言就记住，根路径不再按浏览器语言跳
+  document.querySelector<HTMLElement>('[data-lang]')!.addEventListener('click', (e) => {
+    try {
+      localStorage.setItem('lang', (e.currentTarget as HTMLElement).dataset.lang!);
+    } catch {}
+  });
+</script>

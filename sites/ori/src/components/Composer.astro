@@ -1,0 +1,19 @@
+---
+// App 里的输入框；「写」那张是空的，字由 page.ts 一个一个打上去
+import { t, type Lang } from '../content';
+import Shot from './Shot.astro';
+
+interface Props {
+  lang: Lang;
+  kind: 'write' | 'talk' | 'photo';
+  eager?: boolean;
+}
+
+const { lang, kind, eager } = Astro.props;
+const c = t[lang];
+---
+
+<div class="cmp">
+  <Shot name={`k-${kind}`} lang={kind === 'write' ? undefined : lang} alt={c.cmp[kind]} eager={eager} />
+  {kind === 'write' && <p id="type" data-lines={JSON.stringify(c.how.lines)}>{c.how.lines[0]}</p>}
+</div>

@@ -1,0 +1,15 @@
+---
+// 灰块下面一排居中的短说明，不套框
+import type { IconName } from '../icons';
+import Icon from './Icon.astro';
+
+interface Props {
+  items: [IconName, string, string][];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class:list={['facts w rv', items.length === 3 && 'f3']}>
+  {items.map(([icon, title, text]) => <li><Icon name={icon} /><b>{title}</b><span>{text}</span></li>)}
+</ul>

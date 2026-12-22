@@ -1,0 +1,17 @@
+---
+import Title from './Title.astro';
+
+interface Props {
+  tag: string;
+  title: string | [string, string];
+  lead: string;
+}
+
+const { tag, title, lead } = Astro.props;
+---
+
+<div class="w hd rv">
+  <p class="tg">{tag}</p>
+  <h2><Title text={title} /></h2>
+  <p set:html={lead} />
+</div>

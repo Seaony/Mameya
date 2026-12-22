@@ -1,0 +1,29 @@
+---
+import { href, t, type Lang } from '../content';
+import Shot from './Shot.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = t[lang];
+const home = href(lang, 'home');
+const ids = ['how', 'entry', 'find', 'files', 'more', 'price'];
+---
+
+<nav id="nav" aria-label={c.pageNav}>
+  <div class="w">
+    <a class="logo" href={home}><Shot name="icon" alt="" eager />Ori</a>
+    <ul>{ids.map((id, i) => <li><a href={`${home}#${id}`}>{c.nav[i]}</a></li>)}</ul>
+    <a class="btn s" href={`${home}#get`}>{c.download}</a>
+  </div>
+</nav>
+
+<script>
+  // 往下滚以后导航加一层半透明底
+  const nav = document.querySelector('#nav')!;
+  const update = () => nav.classList.toggle('on', scrollY > 8);
+  addEventListener('scroll', update, { passive: true });
+  update();
+</script>

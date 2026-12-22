@@ -1,0 +1,20 @@
+---
+// 截图和照片。界面图两种语言各一份，文件名相同；没有分语言的放在 assets 根下
+import type { ImageMetadata } from 'astro';
+import type { Lang } from '../content';
+
+interface Props {
+  name: string;
+  alt: string;
+  lang?: Lang;
+  class?: string;
+  eager?: boolean;
+}
+
+const files = import.meta.glob<ImageMetadata>('../assets/**/*.webp', { eager: true, import: 'default' });
+const { name, alt, lang, class: className, eager } = Astro.props;
+const src = files[`../assets/${lang ? `${lang}/` : ''}${name}.webp`];
+if (!src) throw new Error(`没有这张图：${lang ?? ''}/${name}.webp`);
+---
+
+<img class={className} src={src.src} width={src.width} height={src.height} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />

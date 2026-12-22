@@ -1,0 +1,14 @@
+---
+// 笔记底栏里的设备小图标，和 App 里画法一样
+interface Props {
+  name: 'phone' | 'watch' | 'mac';
+}
+
+const shapes = {
+  phone: '<rect x="7" y="3" width="10" height="18" rx="2.7"/><path d="M11 5.6h2"/>',
+  watch: '<rect x="6.8" y="7" width="10.4" height="10" rx="3"/><path d="M9.2 7l.5-3.5h4.6l.5 3.5M9.2 17l.5 3.5h4.6l.5-3.5"/>',
+  mac: '<rect x="5" y="5.5" width="14" height="9.8" rx="1.7"/><path d="M2.5 18.3h19"/>',
+};
+---
+
+<svg class="dv" viewBox="0 0 24 24" aria-hidden="true" set:html={shapes[Astro.props.name]} />

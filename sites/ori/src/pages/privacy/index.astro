@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Policy from '../../components/Policy.astro';
+import Footer from '../../components/Footer.astro';
+import { t } from '../../content';
+---
+
+<Base lang="en" page="privacy" title={`${t.en.privacy.title} · Ori`} description={t.en.privacy.intro}>
+  <Header lang="en" />
+  <Policy lang="en" />
+  <Footer lang="en" page="privacy" />
+</Base>

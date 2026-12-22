@@ -1,0 +1,16 @@
+---
+// 行列表：图标、名字、说明三列都从同一条线开始
+import type { IconName } from '../icons';
+import Icon from './Icon.astro';
+
+interface Props {
+  items: [IconName, string, string][];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<ul class:list={['rows', className]}>
+  {items.map(([icon, title, text]) => <li><Icon name={icon} /><b>{title}</b><span>{text}</span></li>)}
+</ul>

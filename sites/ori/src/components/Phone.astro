@@ -1,0 +1,16 @@
+---
+import type { Lang } from '../content';
+import Shot from './Shot.astro';
+
+interface Props {
+  lang: Lang;
+  alt: string;
+}
+
+const { lang, alt } = Astro.props;
+---
+
+<div class="phn">
+  <div class="sc"><Shot name="list" lang={lang} alt={alt} eager /></div>
+  <Shot name="frame" alt="" eager />
+</div>

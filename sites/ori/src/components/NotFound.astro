@@ -1,0 +1,16 @@
+---
+import { href, t, type Lang } from '../content';
+import Shot from './Shot.astro';
+
+const { lang } = Astro.props as { lang: Lang };
+const c = t[lang].notFound;
+---
+
+<main class="end nf">
+  <div class="w">
+    <Shot name="owl" alt="" eager />
+    <h1>{c.heading}</h1>
+    <p>{c.body}</p>
+    <a class="btn" href={href(lang, 'home')}>{c.home}</a>
+  </div>
+</main>

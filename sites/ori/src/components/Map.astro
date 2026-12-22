@@ -1,0 +1,21 @@
+---
+import type { MapData } from '../map';
+
+interface Props {
+  data: MapData;
+  labels: string[];
+  alt: string;
+}
+
+const { data, labels, alt } = Astro.props;
+---
+
+<svg class="map" viewBox={`0 0 ${data.w} ${data.h}`} role="img" aria-label={alt}>
+  <g class="far">
+    {data.far.map((d) => <path d={d} />)}
+    {data.dots.map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)}
+  </g>
+  <g class="near">{data.near.map((d) => <path pathLength="1" d={d} />)}</g>
+  {data.nodes.map(([x, y, r], i) => <circle class={`n${i}`} cx={x} cy={y} r={r} />)}
+  {data.labels.map(([x, y], i) => <text text-anchor="middle" x={x} y={y}>{labels[i]}</text>)}
+</svg>

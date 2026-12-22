@@ -1,0 +1,12 @@
+---
+// 内联 SVG 图标，大小跟随字号、颜色跟随文字
+import { icons, type IconName } from '../icons';
+
+interface Props {
+  name: IconName;
+}
+
+const { name } = Astro.props;
+---
+
+<svg class="i" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" set:html={icons[name]} />

@@ -1,0 +1,22 @@
+---
+// 标题。写成两段的，手机上在中间换行；中文逗号占一整格，收窄一点
+interface Props {
+  text: string | [string, string];
+}
+
+const { text } = Astro.props;
+const parts = typeof text === 'string' ? text.split(/(?<=，)/) : text;
+---
+
+{
+  parts.map((part, i) => {
+    const comma = part.endsWith('，');
+    return (
+      <>
+        {comma ? part.slice(0, -1) : part}
+        {comma && <i class="cm">，</i>}
+        {i < parts.length - 1 && typeof text !== 'string' && <>{!comma && ' '}<br class="m" /></>}
+      </>
+    );
+  })
+}

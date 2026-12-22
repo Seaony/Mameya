@@ -1,0 +1,18 @@
+---
+import { t, type Lang } from '../content';
+import Icon from './Icon.astro';
+import Shot from './Shot.astro';
+
+interface Props {
+  lang: Lang;
+  eager?: boolean;
+}
+
+const { lang, eager } = Astro.props;
+const c = t[lang].watch;
+---
+
+<div class="wt">
+  <Shot name="watch" alt={c.alt} eager={eager} />
+  <div><b><Icon name="b:check" /></b>{c.noted}<span>{c.saved}</span></div>
+</div>

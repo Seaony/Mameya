@@ -1,0 +1,26 @@
+---
+import { email, t, type Lang } from '../content';
+
+interface Props {
+  lang: Lang;
+}
+
+const c = t[Astro.props.lang].privacy;
+---
+
+<main class="w policy">
+  <h1>{c.title}</h1>
+  <p class="tiny">{c.updated}</p>
+  <p class="intro">{c.intro}</p>
+  <dl>
+    {
+      c.entries.map(([title, body]) => (
+        <div>
+          <dt>{title}</dt>
+          {/* 联系方式那条把邮箱做成链接 */}
+          <dd set:html={body.replace(email, `<a class="lk" href="mailto:${email}">${email}</a>`)} />
+        </div>
+      ))
+    }
+  </dl>
+</main>
