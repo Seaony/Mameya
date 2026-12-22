@@ -3,7 +3,8 @@ import { contact } from '../../../src/data/apps';
 import type { IconName } from './icons';
 
 export type Lang = 'en' | 'zh';
-export type Page = 'home' | 'privacy';
+export type Policy = 'privacy' | 'terms' | 'refund';
+export type Page = 'home' | Policy;
 export const langs: Lang[] = ['en', 'zh'];
 
 export const locales = {
@@ -222,6 +223,38 @@ const en = {
       ['Contact', `Questions about this policy? Email ${email}.`],
     ] as [string, string][],
   },
+  terms: {
+    link: 'Terms',
+    title: 'Terms of Service',
+    updated: 'Last updated December 22, 2026',
+    intro: 'These terms cover the Ori apps for iPhone, iPad, Apple Watch and Mac, and this website. By using Ori, you agree to them.',
+    entries: [
+      ['Who we are', 'Ori is made and provided by Seaony, an independent developer.'],
+      ['Free trial', 'You can use everything in Ori free for 14 days. Nothing is charged when the trial ends. To keep using Ori after that, you need to buy it.'],
+      ['Buying Ori', 'Ori is a one-time purchase of $19.99, not a subscription. It covers your own iPhone, iPad, Apple Watch and Mac, on as many devices as you own. The price in your currency, with any tax, is shown before you pay.'],
+      ['Payment', 'On iPhone and iPad, the App Store handles payment. On this website, our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for these orders, and handles order inquiries and returns. Paddle’s <a class="lk" href="https://www.paddle.com/legal/buyer-terms">buyer terms</a> also apply.'],
+      ['License key', `When you buy on this website, your license key is sent to the email address you gave. It’s for your own use. If you lose it, email ${email} and we’ll send it again.`],
+      ['Refunds', 'See our <a class="lk" href="/refund/">Refund Policy</a>.'],
+      ['Your notes', 'Your notes belong to you. They stay in your own iCloud Drive or local folder. We can’t see them and hold no copy, so we can’t recover lost files. Please keep a backup.'],
+      ['Services you connect', 'If you connect a cloud model or an AI tool to Ori, that service’s own terms apply to it.'],
+      ['Changes', 'If these terms change, the new version and its date will be posted on this page.'],
+      ['Contact', `Questions about these terms? Email ${email}.`],
+    ] as [string, string][],
+  },
+  refund: {
+    link: 'Refund Policy',
+    title: 'Refund Policy',
+    updated: 'Last updated December 22, 2026',
+    intro: 'If you bought Ori on this website and it isn’t for you, you can get a full refund within 14 days of paying. You don’t need to give a reason.',
+    entries: [
+      ['Bought on this website', `Open the receipt Paddle emailed you and use the link in it to ask for a refund, or go to <a class="lk" href="https://paddle.net">paddle.net</a>. You can also email ${email} with the address you ordered with or your order number.`],
+      ['Bought on the App Store', 'Apple handles these refunds. Sign in at <a class="lk" href="https://reportaproblem.apple.com">reportaproblem.apple.com</a> with the Apple Account you used, and choose Ori. Apple decides whether and when a refund is made.'],
+      ['Getting your money back', 'Paddle returns the money to the payment method you used, within 14 days of approving the refund.'],
+      ['After a refund', 'Your license ends, so please stop using the license key. Your notes aren’t affected. They’re still Markdown files in your own folder, and other apps can open them.'],
+      ['Your legal rights', 'If the law where you live gives you more rights than this policy, those rights still apply.'],
+      ['Contact', `Need help with a refund? Email ${email}.`],
+    ] as [string, string][],
+  },
   notFound: { title: 'Page not found · Ori', heading: 'Page not found', body: 'This page may have moved.', home: 'Back to home' },
 };
 
@@ -419,6 +452,38 @@ const zh: typeof en = {
       ['反馈', '反馈是一封由你确认后自己发出的邮件，里面只有你写的内容和你选的截图。'],
       ['统计和广告', '都没有。Ori 不接任何第三方统计和广告 SDK，这个网站也没有统计和追踪用的 Cookie，只在你的浏览器里记住你选的语言。'],
       ['联系我们', `对这份政策有疑问，请发邮件到 ${email}。`],
+    ],
+  },
+  terms: {
+    link: '服务条款',
+    title: '服务条款',
+    updated: '2026 年 12 月 22 日更新',
+    intro: '这份条款适用于 iPhone、iPad、Apple Watch 和 Mac 上的 Ori，以及这个网站。使用 Ori，就表示你同意下面的内容。',
+    entries: [
+      ['谁提供 Ori', 'Ori 由独立开发者 Seaony 开发和提供。'],
+      ['免费试用', '可以免费试用 14 天，全部功能都能用。到期不会自动扣费，想继续用需要买断。'],
+      ['购买', 'Ori 是一次买断，¥128，不是订阅。买一次，你自己的 iPhone、iPad、Apple Watch 和 Mac 都能用，不限设备数量。其他币种的价格和税费，付款前会显示清楚。'],
+      ['付款', 'iPhone 和 iPad 上由 App Store 收款。在这个网站购买时，订单由我们的线上经销商 Paddle.com 处理。Paddle.com 是这些订单的登记商户（Merchant of Record），负责处理订单咨询和退款。购买时也适用 Paddle 的<a class="lk" href="https://www.paddle.com/legal/buyer-terms">买家条款</a>。'],
+      ['激活码', `在这个网站购买后，激活码会发到你填的邮箱，供你自己使用。弄丢了就发邮件到 ${email}，我们会补发。`],
+      ['退款', '请看<a class="lk" href="/zh/refund/">退款政策</a>。'],
+      ['你的笔记', '笔记是你的，存在你自己的 iCloud 云盘或本机文件夹里。我们看不到，也没有副本，所以文件丢了没法帮你找回，请自己留好备份。'],
+      ['你接入的服务', '如果你给 Ori 接上了云端模型或 AI 工具，使用它们时适用那家服务自己的条款。'],
+      ['条款变动', '条款有变动时，会在这一页放出新版本和更新日期。'],
+      ['联系我们', `对这份条款有疑问，请发邮件到 ${email}。`],
+    ],
+  },
+  refund: {
+    link: '退款政策',
+    title: '退款政策',
+    updated: '2026 年 12 月 22 日更新',
+    intro: '在这个网站买了 Ori，觉得不合适，付款后 14 天内可以全额退款，不用说明理由。',
+    entries: [
+      ['在这个网站买的', `打开 Paddle 发给你的收据邮件，点里面的链接申请退款，也可以去 <a class="lk" href="https://paddle.net">paddle.net</a> 申请。或者把下单的邮箱或订单号发到 ${email}，我们来处理。`],
+      ['在 App Store 买的', '由苹果处理。用购买时的 Apple 账户登录 <a class="lk" href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>，选 Ori 提交申请。能不能退、什么时候退，由苹果决定。'],
+      ['钱退到哪里', '退款通过后，Paddle 会在 14 天内把钱退回你付款时用的方式。'],
+      ['退款以后', 'Ori 的授权随之结束，请不要再使用那个激活码。笔记不受影响，还是你自己文件夹里的 Markdown 文件，用别的软件也能打开。'],
+      ['法律规定的权利', '如果你所在地区的法律给了你更多权利，按法律来。'],
+      ['联系我们', `退款遇到问题，请发邮件到 ${email}。`],
     ],
   },
   notFound: { title: '找不到这个页面 · Ori', heading: '找不到这个页面', body: '它可能已经搬走了。', home: '回到首页' },

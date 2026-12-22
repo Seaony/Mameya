@@ -17,8 +17,9 @@ npm run deploy:ori
 ## 改内容
 
 - 双语文案、价格和下载入口都在 `src/content.ts`。`links.appStore` 和 `links.mac` 现在是空的，页尾显示「即将上架」；填上地址就自动变成下载按钮，首屏和导航的按钮先跳到页尾。
-- 首页在 `src/components/Landing.astro`，隐私政策在 `Policy.astro`。样式在 `src/styles/site.css`，只有浅色；英文比中文长，单独调的几条写在 `:lang(en)` 里。交互在 `src/scripts/page.ts`。
+- 首页在 `src/components/Landing.astro`，隐私政策、服务条款和退款政策共用 `Policy.astro`。样式在 `src/styles/site.css`，只有浅色；英文比中文长，单独调的几条写在 `:lang(en)` 里。交互在 `src/scripts/page.ts`。
 - 隐私政策和 App 里的那一页（Ori 仓库的 `PolicyPage`）说的是同一件事，改一边要跟着改另一边。
+- 服务条款和退款政策是 Paddle 审核网站时要看的，页脚必须能点到。里面的价格、试用天数和退款期限变了，要和首页、Paddle 后台一起改。
 - 图谱的点和线在 `src/map.ts`，五个名字在 `content.ts` 的 `find.map`。
 
 ## 素材
