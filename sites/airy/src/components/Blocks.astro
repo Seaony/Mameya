@@ -1,0 +1,15 @@
+---
+// 一组积木，每块写成 [形状, 列, 行, 落位次序, 颜色, 对应第几组文件]
+// 形状：tl tr bl br 是朝四个方向的扇形，o 是圆，sq 是方块；颜色见 site.css
+type Block = [shape: 'tl' | 'tr' | 'bl' | 'br' | 'o' | 'sq', x: number, y: number, order: number, color?: string, group?: number];
+interface Props {
+  blocks: Block[];
+  class?: string;
+}
+const { blocks, class: className } = Astro.props;
+---
+
+<div class:list={['set', className]} aria-hidden="true">
+  {blocks.map(([shape, x, y, i, color, group]) => <span class:list={['b', shape, color]} style={`--x:${x};--y:${y};--i:${i}`} data-g={group} />)}
+  <slot />
+</div>

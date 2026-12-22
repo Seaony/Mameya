@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import icon from '../assets/icon.png';
+import { links, locales, sections, t, type Lang } from '../content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = t[lang];
+const home = locales[lang].path;
+const other: Lang = lang === 'en' ? 'zh' : 'en';
+---
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href={home}><Image src={icon} alt="" width={64} height={64} loading="eager" />Airy</a>
+    <nav aria-label={c.pageNav}>
+      {sections.map((id, i) => <a href={`${home}#${id}`}><i class={`pc p${i + 1}`} />{c.nav[i]}</a>)}
+      <a class="plain" href={`${home}#faq`}>{c.footer.faq}</a>
+    </nav>
+    <a class="btn small" href={links.download}>{c.download}</a>
+    <a class="lang" href={locales[other].path} lang={locales[other].htmlLang} hreflang={locales[other].hreflang} data-lang={other}>{locales[other].label}</a>
+  </div>
+</header>
+
+<script>
+  // 手动切过语言就记住，根路径不再按浏览器语言跳
+  document.querySelector<HTMLElement>('[data-lang]')!.addEventListener('click', (e) => {
+    try {
+      localStorage.setItem('lang', (e.currentTarget as HTMLElement).dataset.lang!);
+    } catch {}
+  });
+</script>

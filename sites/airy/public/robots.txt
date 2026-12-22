@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://airy.mameya.app/sitemap.xml

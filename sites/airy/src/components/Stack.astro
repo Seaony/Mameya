@@ -1,0 +1,23 @@
+---
+// 几张同样大小的截图叠在一起，脚本把要看的那张提到最上面
+import type { Lang } from '../content';
+import { shot } from '../media';
+import Shot from './Shot.astro';
+
+interface Props {
+  lang: Lang;
+  names: readonly string[];
+  sizes: string;
+  alt: string;
+  // 首屏的第一张最先下载，其余等快滚到时再加载
+  first?: boolean;
+  class?: string;
+}
+
+const { lang, names, sizes, alt, first = false, class: className } = Astro.props;
+const { width, height } = await shot(lang, names[0]);
+---
+
+<div class:list={['stack', className]} style={`aspect-ratio:${width}/${height}`}>
+  {names.map((name, i) => <Shot lang={lang} name={name} sizes={sizes} alt={i === 0 ? alt : ''} first={first && i === 0} />)}
+</div>

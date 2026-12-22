@@ -1,0 +1,239 @@
+---
+import { Image } from 'astro:assets';
+import daybie from '../../../daybie/src/assets/icon.png';
+import { apps } from '../../../../src/data/apps';
+import icon from '../assets/icon.png';
+import { firstTheme, keys, projects, sections, t, themes, tour, type Lang } from '../content';
+import { shot } from '../media';
+import Blocks from './Blocks.astro';
+import Download from './Download.astro';
+import Shot from './Shot.astro';
+import Stack from './Stack.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = t[lang];
+const icons = Object.fromEntries([...apps.map((a) => [a.id, a.icon]), ['daybie', daybie]]);
+const palettes = await Promise.all(themes.map(async (theme) => ({ ...theme, shot: await shot(lang, `theme-${theme.id}`) })));
+const chosen = themes.find((theme) => theme.id === firstTheme)!;
+const chipStyle = (colors: string[]) => ['--tb', '--tf', '--c1', '--c2', '--c3', '--c4'].map((name, i) => `${name}:${colors[i]}`).join(';');
+// 四组文件在列表截图里的上边和高度
+const veils = [[0, 24.8], [24.8, 18.6], [43.4, 31], [74.4, 25.6]];
+const range = (n: number) => [...Array(n).keys()];
+const FULL = '(max-width: 860px) 100vw, 1120px';
+const SCENE = '(max-width: 860px) 620px, 1120px';
+---
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="g-plus" viewBox="0 0 100 100"><path d="M50 22v56M22 50h56" stroke="currentColor" stroke-width="9" stroke-linecap="round" fill="none" /></symbol>
+    <symbol id="g-rows" viewBox="0 0 100 100"><path d="M20 30h34M20 50h60M20 70h46" stroke="currentColor" stroke-width="9" stroke-linecap="round" fill="none" /></symbol>
+    <symbol id="g-fork" viewBox="0 0 100 100"><g stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"><path d="M32 30v40M32 62c0-16 36-8 36-24" /></g><g fill="currentColor"><circle cx="32" cy="22" r="10" /><circle cx="32" cy="78" r="10" /><circle cx="68" cy="28" r="10" /></g></symbol>
+    <symbol id="g-tick" viewBox="0 0 100 100"><path d="M24 53l18 18 36-40" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none" /></symbol>
+  </defs>
+</svg>
+
+<div class="hero">
+  <Blocks blocks={[['br', 1, 0, 1, 'pale'], ['tl', 2, 0, 2], ['o', 3, 0, 3, 'yel'], ['tr', 1, 1, 3], ['bl', 2, 1, 4, 'sky'], ['br', 3, 1, 5], ['tl', 0, 2, 4, 'sky'], ['sq', 1, 2, 5, 'pale'], ['br', 2, 2, 6], ['tl', 3, 2, 7, 'pale'], ['tl', 3, 3, 8], ['tr', 3, 4, 9, 'sky']]}>
+    {([['g-rows', 2, 1, '#fff'], ['g-plus', 3, 1, '#fff'], ['g-fork', 1, 2, 'var(--blue)'], ['g-tick', 2, 2, '#fff']] as const).map(([id, x, y, color]) => (
+      <svg class="g" style={`--x:${x};--y:${y};color:${color}`} viewBox="0 0 100 100"><use href={`#${id}`} /></svg>
+    ))}
+  </Blocks>
+  <Blocks class="low" blocks={[['tr', 0, 0, 8, 'pale'], ['tl', 0, 1, 9, 'sky'], ['br', 1, 1, 10]]} />
+  <div class="wrap">
+    <div class="say">
+      <h1>{c.hero.title[0]}<br />{c.hero.title[1]}</h1>
+      <p class="lead">{c.hero.lead}</p>
+      <div class="get"><Download lang={lang} /><small>{c.requirements[0]}<br />{c.requirements[1]}</small></div>
+    </div>
+    <div class="tour" data-on="0">
+      <figure class="shot">
+        <Stack lang={lang} names={tour} sizes={FULL} alt={c.hero.alt} first />
+        <Shot class="askwin" lang={lang} name="askwin" sizes="(max-width: 860px) 52vw, 415px" alt={c.hero.askAlt} />
+        {/* 盖在窗口侧栏的真菜单上，点了也能切换 */}
+        {[[0, 14.6], [2, 18.1], [3, 25.2]].map(([go, top]) => <button class="hot" type="button" data-go={go} tabindex="-1" aria-hidden="true" style={`top:${top}%`} />)}
+      </figure>
+      <div class="tabs" role="tablist" aria-label={c.hero.tabsLabel}>
+        {c.hero.tabs.map(([name, text], i) => <button type="button" role="tab" data-go={i} aria-selected={i === 0 ? 'true' : 'false'}><b><i class={`pc p${i + 1}`} />{name}</b><span>{text}</span></button>)}
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <section class="sort" id={sections[0]}>
+    <div class="wrap">
+      <div class="pile">
+        <Blocks blocks={[['tl', 0, 0, 0, '', 1], ['o', 1, 0, 2, 'yel', 2], ['tr', 0, 1, 4, 'sky', 3], ['br', 1, 1, 6, '', 4]]} />
+        <div class="card">
+          <Stack lang={lang} names={['list-flat', 'list-group']} sizes="(max-width: 860px) 88vw, 420px" alt={c.sort.alt} />
+          {veils.map(([top, height], i) => <i class="veil" style={`top:${top}%;height:${height}%`} data-g={i + 1} />)}
+        </div>
+      </div>
+      <div class="txt">
+        <p class="kick"><i class="pc p1" />{c.sort.kick}</p>
+        <h2>{c.sort.title[0]}<br />{c.sort.title[1]}</h2>
+        <p>{c.sort.body}</p>
+        <ol class="heaps">
+          {c.sort.groups.map(([name, text, count], i) => <li><button type="button" data-g={i + 1}><i class={`pc p${i + 1}`} /><span><b>{name}</b><small>{text}</small></span><em>{count}</em></button></li>)}
+        </ol>
+        <div class="seg" role="group" aria-label={c.sort.compare}>
+          <button type="button" aria-pressed="false">{c.sort.before}</button>
+          <button type="button" aria-pressed="true">{c.sort.after}</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ask" id={sections[1]}>
+    <div class="wrap">
+      <div class="txt">
+        <p class="kick"><i class="pc p2" />{c.ask.kick}</p>
+        <h2>{c.ask.title[0]}<br />{c.ask.title[1]}</h2>
+        <p>{c.ask.body}</p>
+        <ol class="steps">
+          {c.ask.steps.map(([name, text]) => <li><button type="button"><b>{name}</b><small>{text}</small></button></li>)}
+        </ol>
+      </div>
+      <div class="desk">
+        <Blocks blocks={[['bl', 0, 0, 0, 'sky'], ['o', 1, 0, 2, 'yel'], ['tr', 2, 0, 3], ['tl', 0, 1, 3, 'wht'], ['br', 2, 1, 5, 'sky'], ['tr', 0, 2, 5], ['tl', 1, 2, 6, 'wht'], ['bl', 2, 2, 7]]} />
+        <div class="card code"><Stack class="sel" lang={lang} names={range(6).map((i) => `sel-${i}`)} sizes="(max-width: 860px) 560px, 640px" alt={c.ask.codeAlt} /></div>
+        <div class="card talk"><Stack class="chat" lang={lang} names={range(5).map((i) => `talk-${i}`)} sizes="(max-width: 860px) 100vw, 500px" alt={c.ask.talkAlt} /></div>
+        <button class="again" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11.7 4" /><path d="M12 1v3.2H8.8" /></svg>{c.ask.again}</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="round">
+    <div class="wrap">
+      <div class="split"><h2>{c.round.title[0]}<br />{c.round.title[1]}</h2><p>{c.round.body}</p></div>
+      <div class="pair">
+        <figure class="back"><figcaption><b>{c.round.all[0]}</b>{c.round.all[1]}</figcaption><div class="card"><Shot lang={lang} name="round-all" sizes="600px" alt={c.round.allAlt} /></div></figure>
+        <figure class="front"><figcaption><b>{c.round.fresh[0]}</b>{c.round.fresh[1]}</figcaption><div class="card"><Shot lang={lang} name="round-new" sizes="600px" alt={c.round.freshAlt} /></div></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="many" id={sections[2]}>
+    <div class="wrap">
+      <Blocks blocks={[['br', 0, 0, 0, 'deep'], ['tl', 1, 0, 1, 'wht'], ['tr', 2, 0, 2, 'sky'], ['tl', 3, 0, 3, 'deep'], ['br', 2, 3, 5, 'wht'], ['o', 3, 3, 6, 'yel'], ['bl', 3, 2, 6, 'sky']]} />
+      <div class="txt">
+        <p class="kick"><i class="pc p3" />{c.many.kick}</p>
+        <h2>{c.many.title[0]}<br />{c.many.title[1]}</h2>
+        <p>{c.many.body}</p>
+        <div class="panel" data-label={c.many.switchTo}>
+          <Stack lang={lang} names={projects.map((p) => `panel-${p.id}`)} sizes="312px" alt={c.many.panelAlt} />
+          {projects.map((p, i) => <button type="button" class="row" style={`top:${(26.9 + i * 10.3).toFixed(1)}%`} aria-label={c.many.switchTo.replace('%', p.name)} />)}
+        </div>
+      </div>
+      <div class="live">
+        <Stack lang={lang} names={projects.map((p) => p.shot)} sizes="(max-width: 860px) 100vw, 940px" alt={c.many.liveAlt} />
+        <div class="now" aria-live="polite">
+          {projects.map((p, i) => <p data-name={p.name} hidden={i > 0}><Image src={icons[p.id]} alt="" width={78} height={78} quality={90} />{p.name}<span>{c.many.notes[i]}</span></p>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="keep" id={sections[3]}>
+    <div class="wrap">
+      <div class="split">
+        <div><p class="kick"><i class="pc p4" />{c.keep.kick}</p><h2>{c.keep.title[0]}<br />{c.keep.title[1]}</h2></div>
+        <p>{c.keep.body}</p>
+      </div>
+      <ul class="tiles">
+        <li class="t-stage">
+          <h3>{c.keep.stage[0]}</h3><p>{c.keep.stage[1]}</p>
+          <div class="card"><Stack lang={lang} names={['stage-0', 'stage-1']} sizes="(max-width: 860px) 520px, 640px" alt={c.keep.stageAlt} /><button class="spot" type="button" aria-label={c.keep.stageTry} style={c.keep.stageSpot} /></div>
+        </li>
+        <li class="t-note">
+          <h3>{c.keep.note[0]}</h3><p>{c.keep.note[1]}</p>
+          <div class="card"><Stack lang={lang} names={['compose-0', 'compose-1']} sizes="(max-width: 860px) 90vw, 370px" alt={c.keep.noteAlt} /></div>
+        </li>
+        <li class="t-pull">
+          <h3>{c.keep.pull[0]}</h3><p>{c.keep.pull[1]}</p>
+          <div class="card"><Shot lang={lang} name="pr-col" sizes="(max-width: 860px) 90vw, 370px" alt={c.keep.pullAlt} /></div>
+        </li>
+        <li class="t-conf">
+          <h3>{c.keep.conflict[0]}</h3><p>{c.keep.conflict[1]}</p>
+          <div class="card"><div class="duo">
+            <Stack lang={lang} names={['conf-0', 'conf-1', 'conf-2']} sizes="(max-width: 860px) 90vw, 470px" alt={c.keep.conflictAlt} />
+            <button class="side l" type="button" aria-label={c.keep.sides[0]} aria-pressed="true" /><button class="side r" type="button" aria-label={c.keep.sides[1]} aria-pressed="false" />
+          </div></div>
+        </li>
+        <li class="t-base">
+          <h3>{c.keep.rebase[0]}</h3><p>{c.keep.rebase[1]}</p>
+          <div class="card"><Shot lang={lang} name="rebase" sizes="468px" alt={c.keep.rebaseAlt} /></div>
+        </li>
+        <li class="t-past">
+          <h3>{c.keep.history[0]}</h3><p>{c.keep.history[1]}</p>
+          <div class="card"><Shot lang={lang} name="history" sizes="(max-width: 860px) 90vw, 508px" alt={c.keep.historyAlt} /></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="look" id="look" style={chipStyle(chosen.colors)}>
+    <div class="wrap">
+      <div class="split"><h2>{c.look.title[0]}<br />{c.look.title[1]}</h2><p>{c.look.body}</p></div>
+      <div class="pick">
+        {[false, true].map((dark) => (
+          <div>
+            {palettes.filter((theme) => !!theme.dark === dark).map((theme) => (
+              <button type="button" aria-label={theme.name} aria-pressed={theme.id === firstTheme ? 'true' : 'false'} style={chipStyle(theme.colors)} data-tone={dark ? c.look.dark : c.look.light} data-src={theme.shot.src} data-srcset={theme.shot.srcset}><i /><i /><i /><i /></button>
+            ))}
+          </div>
+        ))}
+        <p class="name" aria-live="polite"><b>{chosen.name}</b><span>{chosen.dark ? c.look.dark : c.look.light}</span></p>
+      </div>
+      <div class="scene"><Shot lang={lang} name={`theme-${firstTheme}`} sizes={SCENE} alt={c.look.alt} /></div>
+    </div>
+  </section>
+
+  <section class="fast">
+    <div class="wrap">
+      <div class="split"><h2>{c.fast.title[0]}<br />{c.fast.title[1]}</h2><div><p>{c.fast.body}</p><button class="link" type="button">{c.fast.again}</button></div></div>
+      <div class="grid"><canvas width="2240" height="450" role="img" aria-label={c.fast.canvas}></canvas><span>{c.fast.last}</span></div>
+      <dl>{c.fast.numbers.map(([value, text]) => <div><dt>{value}</dt><dd>{text}</dd></div>)}</dl>
+      <p class="fine">{c.fast.note}</p>
+    </div>
+  </section>
+
+  <section class="start">
+    <div class="wrap">
+      <div>
+        <h2>{c.start.title}</h2>
+        <ol class="todo">
+          {c.start.steps.map(([name, text], i) => <li><i class={`pc p${[1, 2, 4][i]}`}>{i + 1}</i><div><h3>{name}</h3><p>{text}</p></div></li>)}
+        </ol>
+      </div>
+      <div class="keys">
+        <h3>{c.start.keysTitle}</h3>
+        <dl>{keys.map((combo, i) => <div><dt>{c.start.keys[i]}</dt><dd>{[...combo].map((k) => <kbd>{k}</kbd>)}</dd></div>)}</dl>
+        <p class="fine">{c.start.keysNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="wrap">
+      <h2>{c.faqTitle}</h2>
+      <div>{c.answers.map(([question, answer], i) => <details open={i === 0}><summary>{question}</summary><p>{answer}</p></details>)}</div>
+    </div>
+  </section>
+
+  <section class="end" id="get">
+    <div class="join" aria-hidden="true"><span class="plate"></span><i /><i /><i /><i /><Image src={icon} alt="" width={360} height={360} /></div>
+    <h2>{c.end.title}</h2>
+    <p>{c.end.body}</p>
+    <Download lang={lang} />
+    <small>{c.end.note}</small>
+  </section>
+</main>
+
+<script>
+  import '../scripts/page';
+</script>

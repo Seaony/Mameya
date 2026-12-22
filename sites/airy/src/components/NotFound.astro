@@ -1,0 +1,13 @@
+---
+import Blocks from './Blocks.astro';
+import { locales, t, type Lang } from '../content';
+const { lang } = Astro.props as { lang: Lang };
+const c = t[lang].notFound;
+---
+
+<main class="nf">
+  <Blocks blocks={[['tl', 0, 0, 0], ['o', 1, 0, 2, 'yel'], ['tr', 2, 0, 4, 'sky']]} class="in" />
+  <h1>{c.heading}</h1>
+  <p>{c.body}</p>
+  <a class="btn" href={locales[lang].path}>{c.home}</a>
+</main>

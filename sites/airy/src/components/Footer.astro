@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets';
+import avatar from '../../../../src/assets/avatar.jpg';
+import { apps } from '../../../../src/data/apps';
+import { ui } from '../../../../src/i18n/ui';
+import { links, locales, t, type Lang } from '../content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = t[lang].footer;
+const home = locales[lang].path;
+const year = new Date().getFullYear();
+---
+
+<footer>
+  <div class="wrap">
+    <a class="me" href={links.home}>
+      <Image src={avatar} alt={ui[lang].avatarAlt} width={80} height={80} quality={90} />
+      <p><b>Seaony</b><span>{ui[lang].tagline}</span></p>
+    </a>
+    <nav class="more" aria-labelledby="more-apps">
+      <h3 id="more-apps">{c.others}</h3>
+      {apps.filter((a) => a.url).map((a) => <a href={a.url}><Image src={a.icon} alt="" width={66} height={66} quality={90} />{a.name}</a>)}
+    </nav>
+    <nav aria-label="Airy">
+      <h3>Airy</h3>
+      <a href={`${home}#sort`}>{c.features}</a>
+      <a href={`${home}#look`}>{c.themes}</a>
+      <a href={`${home}#faq`}>{c.faq}</a>
+      <a href={`${home}#get`}>{c.download}</a>
+    </nav>
+    <p class="copy"><span>© {year} Seaony</span><a href="#top">{c.backToTop}</a></p>
+  </div>
+</footer>

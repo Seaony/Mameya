@@ -1,0 +1,112 @@
+---
+import '../styles/site.css';
+import heading from '../assets/fonts/heading-800.woff2?url';
+import { langs, links, locales, t, type Lang } from '../content';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description?: string;
+  indexable?: boolean;
+}
+
+const { lang, title, description, indexable = true } = Astro.props;
+const c = t[lang];
+const site = Astro.site!;
+const canonical = new URL(locales[lang].path, site).href;
+const ogImage = new URL(`/og/${lang}.png`, site).href;
+
+// 软件信息和页面上的问答各一份；两种语言的页面指向同一个软件（@id 相同）
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'SoftwareApplication',
+      '@id': new URL('/#app', site).href,
+      name: 'Airy',
+      url: canonical,
+      description,
+      inLanguage: locales[lang].htmlLang,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'macOS 15 or later',
+      image: new URL('/apple-touch-icon.png', site).href,
+      author: { '@type': 'Person', name: 'Seaony', url: links.home },
+    },
+    {
+      '@type': 'FAQPage',
+      inLanguage: locales[lang].htmlLang,
+      mainEntity: c.answers.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang={locales[lang].htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#ffffff" />
+
+    {/* 首次绘制前标记脚本可用；根路径按浏览器语言跳转，手动选过的语言优先 */}
+    <script is:inline>
+      (function () {
+        document.documentElement.classList.add('js');
+        if (location.pathname !== '/') return;
+        // 从本站页面点过来（比如点了 English）就是自己选的，不再按浏览器语言跳
+        try {
+          if (new URL(document.referrer).origin === location.origin) return;
+        } catch (e) {}
+        var target;
+        try {
+          target = localStorage.getItem('lang');
+        } catch (e) {}
+        if (!target) target = /^zh/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'zh' : 'en';
+        if (target === 'zh') location.replace('/zh/' + location.search + location.hash);
+      })();
+    </script>
+
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    {lang === 'zh' && <link rel="preload" href={heading} as="font" type="font/woff2" crossorigin />}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    {
+      indexable ? (
+        <>
+          <link rel="canonical" href={canonical} />
+          {langs.map((l) => (
+            <link rel="alternate" hreflang={locales[l].hreflang} href={new URL(locales[l].path, site).href} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={new URL('/', site).href} />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="Airy" />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:image" content={ogImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={c.ogAlt} />
+          <meta property="og:locale" content={locales[lang].ogLocale} />
+          <meta property="og:locale:alternate" content={locales[lang === 'en' ? 'zh' : 'en'].ogLocale} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={title} />
+          <meta name="twitter:description" content={description} />
+          <meta name="twitter:image" content={ogImage} />
+          <meta name="twitter:image:alt" content={c.ogAlt} />
+          <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+        </>
+      ) : (
+        <meta name="robots" content="noindex" />
+      )
+    }
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

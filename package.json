@@ -28,6 +28,9 @@
     "dev:daybie": "cd sites/daybie && astro dev",
     "build:daybie": "astro build --root sites/daybie",
     "deploy:daybie": "astro build --root sites/daybie && wrangler deploy -c sites/daybie/wrangler.jsonc",
+    "dev:airy": "cd sites/airy && astro dev",
+    "build:airy": "astro build --root sites/airy",
+    "deploy:airy": "astro build --root sites/airy && wrangler deploy -c sites/airy/wrangler.jsonc",
     "astro": "astro"
   },
   "dependencies": {

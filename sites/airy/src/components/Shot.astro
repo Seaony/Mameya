@@ -1,0 +1,20 @@
+---
+import type { Lang } from '../content';
+import { shot } from '../media';
+
+interface Props {
+  lang: Lang;
+  name: string;
+  sizes: string;
+  alt?: string;
+  eager?: boolean;
+  // 首屏主图：最先下载
+  first?: boolean;
+  class?: string;
+}
+
+const { lang, name, sizes, alt = '', eager = false, first = false, class: className } = Astro.props;
+const img = await shot(lang, name);
+---
+
+<img class={className} {...img} sizes={sizes} alt={alt} loading={eager || first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : undefined} decoding="async" />
